@@ -928,10 +928,24 @@
         }
 
         var metaPinned = false;
+        // Top-bar panels/popups are mutually exclusive: only one can stay pinned/open at a time.
+        function closeTopPopups(keep) {
+            if (keep !== 'meta' && metaPinned) toggleMetaPanel(false);
+            if (keep !== 'struct' && structVisible) toggleStruct(false);
+            if (keep !== 'opts') {
+                var om = document.getElementById('optsMenu');
+                if (om) om.classList.remove('show');
+            }
+            if (keep !== 'bg') {
+                var cp = document.getElementById('colorPicker');
+                if (cp) cp.classList.remove('show');
+            }
+        }
         function toggleMetaPanel(forceOpen) {
             metaPinned = typeof forceOpen === 'boolean' ? forceOpen : !metaPinned;
             btnMeta.classList.toggle('pinned', metaPinned);
             if (metaPinned) {
+                closeTopPopups('meta');
                 updateMetaPanel();
                 setPerfVisible(true);
             } else {
@@ -943,7 +957,7 @@
             toggleMetaPanel();
         });
         btnMeta.addEventListener('mouseenter', function() {
-            if (!metaPinned) {
+            if (!metaPinned && !structVisible) {
                 updateMetaPanel();
                 setPerfVisible(true);
             }
@@ -988,7 +1002,12 @@
         });
 
         btnBg.addEventListener('click', function() { cycleBg(); });
-        btnBg.addEventListener('contextmenu', function(e) { e.preventDefault(); colorPicker.classList.toggle('show'); });
+        btnBg.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            var willShow = !colorPicker.classList.contains('show');
+            if (willShow) closeTopPopups('bg');
+            colorPicker.classList.toggle('show', willShow);
+        });
         document.addEventListener('click', function(e) {
             if (!colorPicker.contains(e.target) && e.target !== btnBg && !btnBg.contains(e.target))
                 colorPicker.classList.remove('show');
@@ -1638,6 +1657,7 @@
 
         function toggleStruct(forceOpen) {
             structVisible = typeof forceOpen === 'boolean' ? forceOpen : !structVisible;
+            if (structVisible) closeTopPopups('struct');
             if (btnStruct) btnStruct.classList.toggle('pinned', structVisible);
             if (structPanel) structPanel.classList.toggle('show', structVisible);
         }
@@ -1907,8 +1927,9 @@
         if (btnOpts) {
             btnOpts.addEventListener('click', function(e) {
                 e.stopPropagation();
-                colorPicker.classList.remove('show');
-                optsMenu.classList.toggle('show');
+                var willShow = !optsMenu.classList.contains('show');
+                closeTopPopups('opts');
+                optsMenu.classList.toggle('show', willShow);
             });
         }
         var chkReverse = document.getElementById('chkReverse');
