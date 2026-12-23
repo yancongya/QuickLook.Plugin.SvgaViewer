@@ -251,8 +251,8 @@
         /* Unified Info & Performance overlay (bottom-right, transparent panel, resizable from top-left) */
         #perfOverlay {
             position: absolute; bottom: 42px; right: 10px;
-            width: 256px; min-width: 216px; max-width: 420px;
-            min-height: 168px; max-height: calc(100% - 82px);
+            width: 280px; min-width: 232px; max-width: 420px;
+            min-height: 200px; max-height: calc(100% - 82px);
             background: rgba(16, 16, 16, 0.16);
             border: 1px solid rgba(255,255,255,0.12);
             border-radius: 6px; padding: 8px 10px;
@@ -332,6 +332,7 @@
             display: grid; grid-template-columns: 46px 1fr 1fr 1fr;
             gap: 2px; line-height: 1.45; flex-shrink: 0;
             font-family: 'Consolas', 'Segoe UI', monospace;
+            font-size: 9.5px;
         }
         .perf-row .p-name { color: #d0d0d0; font-family: 'Segoe UI', sans-serif; }
         .perf-row .p-val { text-align: right; color: #ffffff; }
@@ -524,7 +525,8 @@
             <div id="perfMetaGrid"></div>
             <canvas id="perfChart" width="232" height="48"></canvas>
             <div class="perf-row"><span class="p-name" id="pFpsLabel">帧率</span><span class="p-val" id="pFpsCur">0</span><span class="p-val" id="pFpsAvg">平均 0</span><span class="p-val" id="pFpsMin">最低 0</span></div>
-            <div class="perf-row"><span class="p-name" id="pFlushLabel">帧耗时</span><span class="p-val" id="pFlushCur">0ms</span><span class="p-val" id="pFlushAvg">平均 0</span><span class="p-val" id="pFlushMax">最高 0</span></div>
+            <div class="perf-row"><span class="p-name" id="pRenderLabel" style="color:#0096D8">渲染</span><span class="p-val" id="pRenderCur">0 μs</span><span class="p-val" id="pRenderAvg">平均 0</span><span class="p-val" id="pRenderMax">最高 0</span></div>
+            <div class="perf-row"><span class="p-name" id="pIntervalLabel" style="color:#DDB259">帧间隔</span><span class="p-val" id="pIntervalCur">0 ms</span><span class="p-val" id="pIntervalAvg">平均 0</span><span class="p-val" id="pIntervalMax">最高 0</span></div>
         </div>
         <div id="colorPicker">
             <div class="colorSwatches">
@@ -570,6 +572,8 @@
     <script src="https://assets.local/jszip-utils.min.js"></script>
     <!-- SVGAPlayer-Web -->
     <script src="https://assets.local/svga.min.js"></script>
+    <!-- Shared compatible performance panel engine -->
+    <script src="perf-profiler.js"></script>
 
     <script>
     (function() {
@@ -613,6 +617,9 @@
             'PERF_Title': {zh:'文件信息与性能',en:'Info & Performance'},
             'PERF_FPS': {zh:'帧率',en:'FPS'},
             'PERF_FrameTime': {zh:'帧耗时',en:'Frame'},
+            'PERF_Render': {zh:'渲染',en:'Render'},
+            'PERF_Interval': {zh:'帧间隔',en:'Frame Interval'},
+            'PERF_Warn': {zh:'超出帧预算',en:'Over frame budget'},
             'PERF_Avg': {zh:'平均',en:'AVG'},
             'PERF_Min': {zh:'最低',en:'MIN'},
             'PERF_Max': {zh:'最高',en:'MAX'},
@@ -697,7 +704,8 @@
         var perfDot = document.getElementById('perfDot');
         var btnCopyPerf = document.getElementById('btnCopyPerf');
         var pFpsLabel = document.getElementById('pFpsLabel');
-        var pFlushLabel = document.getElementById('pFlushLabel');
+        var pRenderLabel = document.getElementById('pRenderLabel');
+        var pIntervalLabel = document.getElementById('pIntervalLabel');
         var zoomInfoEl = document.getElementById('zoomInfo');
         var colorPicker = document.getElementById('colorPicker');
         var customColor = document.getElementById('customColor');
@@ -722,14 +730,20 @@
         var currentFps = 0;
         var perfVisible = false;
         var structVisible = false;
-        var perfHistory = [];
-        var PERF_MAX_SAMPLES = 64;
+        var perfFpsSamples = [];
+        var PERF_FPS_SAMPLES = 64;
+        var PERF_RENDER_COLOR = '#0096D8';
+        var PERF_INTERVAL_COLOR = '#DDB259';
+        var perfLastDrawUs = 0;
+        var perfLastIntervalMs = 0;
+        var perfIntervalSamples = [];
+        var perfProfiler = null;
         var perfDrag = { active: false, startX: 0, startY: 0, origLeft: 0, origTop: 0 };
         var perfResize = { mode: '', startX: 0, startY: 0, origW: 0, origH: 0, rightX: 0, bottomY: 0 };
         var perfResizeHandle = document.getElementById('perfResizeHandle');
         var perfResizeL = document.getElementById('perfResizeL');
         var perfResizeT = document.getElementById('perfResizeT');
-        var SAFE_TOP = 36, SAFE_BOTTOM = 42, SAFE_SIDE = 8, MIN_PERF_W = 216, MIN_PERF_H = 168;
+        var SAFE_TOP = 36, SAFE_BOTTOM = 42, SAFE_SIDE = 8, MIN_PERF_W = 232, MIN_PERF_H = 200;
         var selectedItem = null;
         var structNodeList = [];
 
@@ -760,7 +774,8 @@
             };
             for (var eid in elMap) { var e = document.getElementById(eid); if (e) e.textContent = T(elMap[eid]); }
             if (pFpsLabel) pFpsLabel.textContent = T('PERF_FPS');
-            if (pFlushLabel) pFlushLabel.textContent = T('PERF_FrameTime');
+            if (pRenderLabel) pRenderLabel.textContent = T('PERF_Render');
+            if (pIntervalLabel) pIntervalLabel.textContent = T('PERF_Interval');
             document.querySelector('.swatch[data-bg="default"]').title = T('BG_Default');
             document.querySelector('.swatch[data-bg="checker"]').title = T('BG_Checker');
             document.querySelector('.swatch[data-bg="white"]').title = T('BG_White');
@@ -1117,10 +1132,60 @@
             fitCanvasToContainer();
         });
 
-        // --- Performance & Waveform ---
+        // --- Performance & Profiler (shared engine aligned with PagViewer v1.3.4) ---
         var currentFrameTime = 0;
         var lastFrameTs = 0;
-        var perfHoverIdx = -1;
+
+        perfProfiler = new PerfProfiler({
+            canvas: perfChart,
+            series: [{ key: 'r', color: PERF_RENDER_COLOR }],
+            totalFrames: 0,
+            budget: function(isFirst) {
+                var ft = fps > 0 ? 1000000 / fps : 50000;
+                return isFirst ? ft * 2 : ft;
+            }
+        });
+
+        // SVGAPlayer-Web has no profiling API; measure the per-frame canvas draw call.
+        function hookSvgaRenderer(p) {
+            if (!p || !p._renderer || typeof p._renderer.drawFrame !== 'function' || p._renderer.__perfHooked) return;
+            var origDraw = p._renderer.drawFrame;
+            p._renderer.drawFrame = function(frame) {
+                var t0 = performance.now();
+                var ret = origDraw.apply(this, arguments);
+                perfLastDrawUs = Math.max(0, (performance.now() - t0) * 1000);
+                return ret;
+            };
+            p._renderer.__perfHooked = true;
+        }
+
+        function resetPerfState() {
+            perfProfiler.reset(totalFrames || 0);
+            perfFpsSamples = [];
+            perfIntervalSamples = [];
+            perfLastDrawUs = 0;
+            perfLastIntervalMs = 0;
+            currentFrameTime = 0;
+            currentFps = 0;
+            lastFrameTs = 0;
+            progressFill.style.background = '';
+            if (perfDot) {
+                perfDot.style.background = '#66bb6a';
+                perfDot.style.boxShadow = '0 0 4px rgba(102,187,106,0.7)';
+            }
+            document.getElementById('pFpsCur').textContent = '0';
+            document.getElementById('pFpsCur').style.color = '';
+            document.getElementById('pFpsAvg').textContent = T('PERF_Avg') + ' 0';
+            document.getElementById('pFpsMin').textContent = T('PERF_Min') + ' 0';
+            document.getElementById('pRenderCur').textContent = '0 μs';
+            document.getElementById('pRenderAvg').textContent = T('PERF_Avg') + ' 0';
+            document.getElementById('pRenderMax').textContent = T('PERF_Max') + ' 0';
+            document.getElementById('pIntervalCur').textContent = '0 ms';
+            document.getElementById('pIntervalAvg').textContent = T('PERF_Avg') + ' 0';
+            document.getElementById('pIntervalMax').textContent = T('PERF_Max') + ' 0';
+            if (totalFrames > 0) perfFrameLabel.textContent = '0 / ' + totalFrames;
+            perfProfiler.draw();
+        }
 
         if (perfHeader) {
             perfHeader.addEventListener('dblclick', function(e) {
@@ -1129,7 +1194,7 @@
                 perfOverlay.style.top = 'auto';
                 perfOverlay.style.right = '10px';
                 perfOverlay.style.bottom = '42px';
-                perfOverlay.style.width = '256px';
+                perfOverlay.style.width = '280px';
                 perfOverlay.style.height = '';
                 clampPerfOverlay();
                 drawPerfChart();
@@ -1143,8 +1208,9 @@
                 var dur = svgaMeta.fps > 0 ? (svgaMeta.frames / svgaMeta.fps).toFixed(2) + 's' : '-';
                 var fsz = fileSize > 0 ? (fileSize >= 1048576 ? (fileSize / 1048576).toFixed(2) + 'MB' : (fileSize / 1024).toFixed(0) + 'KB') : '-';
                 var avgFps = document.getElementById('pFpsAvg').textContent;
-                var avgFt = document.getElementById('pFlushAvg').textContent;
-                var txt = svgaMeta.width + 'x' + svgaMeta.height + ' | ' + svgaMeta.fps + ' FPS | ' + dur + ' | ' + fsz + ' | ' + avgFps + ' FPS / ' + avgFt + 'ms';
+                var renderAvg = document.getElementById('pRenderAvg').textContent;
+                var intervalAvg = document.getElementById('pIntervalAvg').textContent;
+                var txt = svgaMeta.width + 'x' + svgaMeta.height + ' | ' + svgaMeta.fps + ' FPS | ' + dur + ' | ' + fsz + ' | ' + avgFps + ' FPS | ' + renderAvg + ' μs | ' + intervalAvg + 'ms';
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(txt).then(function() { showToast(T('TOAST_Copied')); });
                 }
@@ -1152,103 +1218,75 @@
         }
         if (perfChart) {
             perfChart.addEventListener('mousemove', function(e) {
-                if (perfHistory.length === 0) return;
+                if (!perfProfiler.hasSamples() || !totalFrames) return;
                 var rect = perfChart.getBoundingClientRect();
-                var barW = rect.width / PERF_MAX_SAMPLES;
-                var startX = rect.width - perfHistory.length * barW;
-                var idx = Math.floor((e.clientX - rect.left - startX) / barW);
-                if (idx >= 0 && idx < perfHistory.length) {
-                    perfHoverIdx = idx;
-                    var s = perfHistory[idx];
-                    perfFrameLabel.textContent = s.ft.toFixed(1) + 'ms · ' + s.fps + ' FPS';
-                    drawPerfChart();
-                } else if (perfHoverIdx !== -1) {
-                    perfHoverIdx = -1;
-                    drawPerfChart();
+                var col = perfProfiler.getColumnFromX(e.clientX, rect);
+                var info = perfProfiler.getColumnInfo(col);
+                if (info) {
+                    perfProfiler.hoverCol = col;
+                    perfFrameLabel.textContent = 'R ' + Math.round(info.values.r || 0) + ' μs' + (info.warn ? ' ⚠' : '');
+                    perfFrameLabel.title = T('PERF_Warn');
+                    perfProfiler.draw();
+                } else if (perfProfiler.hoverCol !== -1) {
+                    perfProfiler.hoverCol = -1;
+                    perfProfiler.draw();
                 }
             });
             perfChart.addEventListener('mouseleave', function() {
-                perfHoverIdx = -1;
-                if (totalFrames > 0) perfFrameLabel.textContent = currentFrame + ' / ' + totalFrames;
-                drawPerfChart();
+                perfProfiler.hoverCol = -1;
+                perfFrameLabel.title = '';
+                if (totalFrames > 0) perfFrameLabel.textContent = Math.max(0, currentFrame) + ' / ' + totalFrames;
+                perfProfiler.draw();
             });
         }
 
         function drawPerfChart() {
-            if (!perfChart) return;
-            var cw = perfChart.clientWidth || 232;
-            var ch = perfChart.clientHeight || 48;
-            if (perfChart.width !== cw) perfChart.width = cw;
-            if (perfChart.height !== ch) perfChart.height = ch;
-            var ctx = perfChart.getContext('2d');
-            var w = perfChart.width, h = perfChart.height;
-            ctx.clearRect(0, 0, w, h);
-
-            var targetFt = fps > 0 ? 1000 / fps : 50;
-            var maxFt = Math.max(33, targetFt * 1.5);
-            for (var i = 0; i < perfHistory.length; i++) {
-                if (perfHistory[i].ft > maxFt) maxFt = perfHistory[i].ft;
-            }
-            var refY = Math.round(h - Math.min(h - 4, (targetFt / maxFt) * (h - 4)));
-            ctx.save();
-            ctx.strokeStyle = 'rgba(255,255,255,0.28)';
-            ctx.setLineDash([3, 3]);
-            ctx.beginPath();
-            ctx.moveTo(0, refY);
-            ctx.lineTo(w, refY);
-            ctx.stroke();
-            ctx.restore();
-            ctx.fillStyle = 'rgba(255,255,255,0.55)';
-            ctx.font = '9px Consolas, monospace';
-            ctx.fillText(Math.round(targetFt) + 'ms', 2, Math.max(9, refY - 2));
-
-            if (perfHistory.length === 0) return;
-            var barW = w / PERF_MAX_SAMPLES;
-            var startX = w - perfHistory.length * barW;
-            for (var j = 0; j < perfHistory.length; j++) {
-                var item = perfHistory[j];
-                var bh = Math.max(2, Math.min(h - 2, (item.ft / maxFt) * (h - 4)));
-                var c = item.ft <= targetFt * 1.25 ? '#66bb6a' : (item.ft <= targetFt * 2 ? '#ffca28' : '#ef5350');
-                ctx.fillStyle = j === perfHoverIdx ? '#ffffff' : c;
-                ctx.fillRect(startX + j * barW, h - bh, Math.max(1, barW - 1), bh);
-            }
+            if (perfProfiler) perfProfiler.draw();
         }
 
         function updatePerfDisplay() {
-            var targetFt = fps > 0 ? 1000 / fps : 50;
-            var barColor;
-            if (currentFrameTime <= targetFt * 1.25) barColor = '#66bb6a';
-            else if (currentFrameTime <= targetFt * 2) barColor = '#ffca28';
-            else barColor = '#ef5350';
-            progressFill.style.background = barColor;
-
-            perfHistory.push({ fps: currentFps, ft: currentFrameTime });
-            if (perfHistory.length > PERF_MAX_SAMPLES) perfHistory.shift();
-
-            if (perfVisible) {
-                var sumFps = 0, minFps = 999, sumFt = 0, maxFt = 0;
-                for (var i = 0; i < perfHistory.length; i++) {
-                    var s = perfHistory[i];
-                    sumFps += s.fps; if (s.fps < minFps) minFps = s.fps;
-                    sumFt += s.ft; if (s.ft > maxFt) maxFt = s.ft;
-                }
-                var n = perfHistory.length;
-                var fpsColor = currentFps >= (fps * 0.8) ? '#66bb6a' : (currentFps >= (fps * 0.5) ? '#ffca28' : '#ef5350');
-                var maxColor = maxFt <= targetFt * 1.25 ? '#66bb6a' : (maxFt <= targetFt * 2 ? '#ffca28' : '#ef5350');
-                if (perfDot) { perfDot.style.background = barColor; perfDot.style.boxShadow = '0 0 4px ' + barColor; }
-
-                var fpsCurEl = document.getElementById('pFpsCur');
-                var flushCurEl = document.getElementById('pFlushCur');
-                var flushMaxEl = document.getElementById('pFlushMax');
-                fpsCurEl.textContent = currentFps; fpsCurEl.style.color = fpsColor;
-                document.getElementById('pFpsAvg').textContent = T('PERF_Avg') + ' ' + Math.round(sumFps / n);
-                document.getElementById('pFpsMin').textContent = T('PERF_Min') + ' ' + (minFps === 999 ? 0 : minFps);
-                flushCurEl.textContent = currentFrameTime.toFixed(1) + 'ms'; flushCurEl.style.color = barColor;
-                document.getElementById('pFlushAvg').textContent = T('PERF_Avg') + ' ' + (sumFt / n).toFixed(1);
-                flushMaxEl.textContent = T('PERF_Max') + ' ' + maxFt.toFixed(1); flushMaxEl.style.color = maxColor;
-                if (perfHoverIdx < 0 && totalFrames > 0) perfFrameLabel.textContent = currentFrame + ' / ' + totalFrames;
-                drawPerfChart();
+            var stats = perfProfiler.getStats();
+            var rs = stats.series.r || { cur: 0, avg: 0, max: 0 };
+            var ftUs = fps > 0 ? 1000000 / fps : 50000;
+            var bench = perfProfiler.currentFrame <= 0 ? ftUs * 2 : ftUs;
+            var lateWarn = rs.cur > bench;
+            var dotColor = lateWarn ? PERF_WARN_COLOR : '#66bb6a';
+            progressFill.style.background = dotColor;
+            if (perfDot) {
+                perfDot.style.background = dotColor;
+                perfDot.style.boxShadow = '0 0 4px ' + dotColor;
             }
+            if (!perfVisible) return;
+
+            var fpsCurEl = document.getElementById('pFpsCur');
+            var fpsColor = currentFps >= (fps * 0.8) ? '#66bb6a' : (currentFps >= (fps * 0.5) ? '#ffca28' : '#ef5350');
+            fpsCurEl.textContent = currentFps;
+            fpsCurEl.style.color = fpsColor;
+            var sumFps = 0, minFps = 999, fn = perfFpsSamples.length;
+            for (var fi = 0; fi < fn; fi++) {
+                var fs = perfFpsSamples[fi];
+                sumFps += fs;
+                if (fs < minFps) minFps = fs;
+            }
+            document.getElementById('pFpsAvg').textContent = T('PERF_Avg') + ' ' + (fn ? Math.round(sumFps / fn) : 0);
+            document.getElementById('pFpsMin').textContent = T('PERF_Min') + ' ' + (fn ? minFps : 0);
+
+            document.getElementById('pRenderCur').textContent = Math.round(rs.cur) + ' μs';
+            document.getElementById('pRenderAvg').textContent = T('PERF_Avg') + ' ' + Math.round(rs.avg);
+            document.getElementById('pRenderMax').textContent = T('PERF_Max') + ' ' + Math.round(rs.max);
+
+            var sumInt = 0, maxInt = 0, inN = perfIntervalSamples.length;
+            for (var ii = 0; ii < inN; ii++) {
+                var iv = perfIntervalSamples[ii];
+                sumInt += iv;
+                if (iv > maxInt) maxInt = iv;
+            }
+            document.getElementById('pIntervalCur').textContent = perfLastIntervalMs.toFixed(1) + ' ms';
+            document.getElementById('pIntervalAvg').textContent = T('PERF_Avg') + ' ' + (inN ? (sumInt / inN).toFixed(1) : 0);
+            document.getElementById('pIntervalMax').textContent = T('PERF_Max') + ' ' + maxInt.toFixed(1);
+
+            if (perfProfiler.hoverCol < 0 && totalFrames > 0) perfFrameLabel.textContent = Math.max(0, currentFrame) + ' / ' + totalFrames;
+            perfProfiler.draw();
         }
 
         // --- Save/Copy ---
@@ -1347,6 +1385,7 @@
                 // Create parser and player
                 parser = new SVGA.Parser('#canvas');
                 player = new SVGA.Player('#canvas');
+                hookSvgaRenderer(player);
 
                 parser.load(dataUri, async function(videoItem) {
                     log('SVGA parsed successfully');
@@ -1432,8 +1471,7 @@
                         memory: memorySize,
                         imageDetails: imageDetails
                     };
-                    perfHistory = [];
-                    lastFrameTs = 0;
+                    resetPerfState();
                     selectedItem = null;
 
                     // Set canvas
@@ -1478,10 +1516,16 @@
                     player.onFrame(function(frame) {
                         var now = performance.now();
                         if (lastFrameTs > 0 && isPlaying) {
-                            var dt = now - lastFrameTs;
-                            if (dt > 0 && dt < 1000) {
-                                currentFrameTime = dt;
-                                currentFps = Math.round(1000 / dt);
+                            var dtMs = now - lastFrameTs;
+                            if (dtMs > 0 && dtMs < 1000) {
+                                currentFrameTime = dtMs;
+                                currentFps = Math.round(1000 / dtMs);
+                                perfLastIntervalMs = dtMs;
+                                perfFpsSamples.push(currentFps);
+                                if (perfFpsSamples.length > PERF_FPS_SAMPLES) perfFpsSamples.shift();
+                                perfIntervalSamples.push(dtMs);
+                                if (perfIntervalSamples.length > PERF_FPS_SAMPLES) perfIntervalSamples.shift();
+                                perfProfiler.recordFrame(frame, { r: perfLastDrawUs });
                                 updatePerfDisplay();
                             }
                         }

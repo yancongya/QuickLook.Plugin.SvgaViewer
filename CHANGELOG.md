@@ -2,6 +2,17 @@
 
 ## [Unreleased]
 
+## [1.1.2] - 2026-12-23
+
+### Added
+- Shared `perf-profiler.js` engine aligned with PagViewer v1.3.4: per-frame whole-clip timeline, `max(60, (width+1)/4)` column aggregation, stacked colors, `#E00F42` over-budget warning, hover readout, and AVG/MAX statistics
+- New Render row (microseconds, measured around `SVGAPlayer._renderer.drawFrame`) and Frame Interval row (milliseconds), each with current, AVG, and MAX values
+
+### Changed
+- Performance chart now records `drawFrame` duration per animation frame instead of a 64-sample rolling FPS buffer; the fixed reference line and green/yellow/red history colors were removed
+- Progress bar and status dot now turn `#E00F42` when the current draw time exceeds the frame budget (`2×` on the first frame, `1×` afterwards)
+- Copy summary includes Render and Frame Interval average values
+
 ## [1.1.1] - 2026-11-25
 
 ### Changed
