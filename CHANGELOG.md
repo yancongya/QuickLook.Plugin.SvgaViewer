@@ -2,22 +2,18 @@
 
 ## [Unreleased]
 
-## [1.1.3] - 2026-12-23
-
-### Changed
-- Top-bar panels and popups are now mutually exclusive: pinning File Info & Performance automatically closes File Structure (and vice versa), and opening playback/debug options or the background color picker closes any pinned panel
-- Hover preview for File Info & Performance is suppressed while File Structure is open, so the two overlays no longer stack on top of each other
-
 ## [1.1.2] - 2026-12-23
 
 ### Added
-- Shared `perf-profiler.js` engine aligned with PagViewer v1.3.4: per-frame whole-clip timeline, `max(60, (width+1)/4)` column aggregation, stacked colors, `#E00F42` over-budget warning, hover readout, and AVG/MAX statistics
+- Shared `perf-profiler.js` engine aligned with PagViewer: per-frame whole-clip timeline, `max(60, (width+1)/4)` column aggregation, stacked colors, `#E00F42` over-budget warning, hover readout, and AVG/MAX statistics
 - New Render row (microseconds, measured around `SVGAPlayer._renderer.drawFrame`) and Frame Interval row (milliseconds), each with current, AVG, and MAX values
 
 ### Changed
 - Performance chart now records `drawFrame` duration per animation frame instead of a 64-sample rolling FPS buffer; the fixed reference line and green/yellow/red history colors were removed
 - Progress bar and status dot now turn `#E00F42` when the current draw time exceeds the frame budget (`2×` on the first frame, `1×` afterwards)
 - Copy summary includes Render and Frame Interval average values
+- Top-bar panels and popups are now mutually exclusive: pinning File Info & Performance automatically closes File Structure (and vice versa), and opening playback/debug options or the background color picker closes any pinned panel
+- Hover preview for File Info & Performance is suppressed while File Structure is open, so the two overlays no longer stack on top of each other
 
 ## [1.1.1] - 2026-11-25
 
