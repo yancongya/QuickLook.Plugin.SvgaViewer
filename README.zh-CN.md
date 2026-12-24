@@ -40,15 +40,13 @@
 
 ## 界面预览
 
-以下画面来自落地页 `docs/assets/` 资源。演示视频为实机录制；下方插图为**功能示意，并非 Windows 实拍截图**。
+以下实拍截图由 `Scripts/capture-screenshots.ps1` 驱动真实 WPF/WebView2 面板自动生成（1000×700 逻辑视口、2× 输出，`rose.svga`）。演示视频为实机录制。
 
 https://github.com/user-attachments/assets/33abdb37-363e-4ca6-8084-8e5a4bb67f9e
 
-| 按空格预览 | 播放与时间轴 |
-| --- | --- |
-| ![按空格预览](docs/assets/illustrations/01-space-preview.svg) | ![播放与时间轴](docs/assets/illustrations/02-timeline.svg) |
-| **透明背景与缩放** | **保存当前帧** |
-| ![透明背景与缩放](docs/assets/illustrations/03-transparency.svg) | ![保存当前帧](docs/assets/illustrations/05-export.svg) |
+| 播放与时间轴 | 文件信息与性能 | 文件结构 |
+| --- | --- | --- |
+| ![播放与时间轴](docs/assets/real-playback.zh.png) | ![文件信息与性能](docs/assets/real-info.zh.png) | ![文件结构](docs/assets/real-structure.zh.png) |
 
 ## 安装
 

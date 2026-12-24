@@ -40,15 +40,13 @@ A [QuickLook](https://github.com/QL-Win/QuickLook) plugin for previewing **SVGA*
 
 ## Preview
 
-These images come from the landing page `docs/assets/` set. The demo video is a real screen recording; the illustrations below are **functional diagrams, not Windows screenshots**.
+These images are generated from the real WPF/WebView2 panel by `Scripts/capture-screenshots.ps1` (1000×700 CSS viewport at 2×, `rose.svga`). The demo video is a real screen recording.
 
 https://github.com/user-attachments/assets/33abdb37-363e-4ca6-8084-8e5a4bb67f9e
 
-| Press Space to preview | Playback & timeline |
-| --- | --- |
-| ![Press Space to preview](docs/assets/illustrations/01-space-preview.svg) | ![Playback & timeline](docs/assets/illustrations/02-timeline.svg) |
-| **Transparency & zoom** | **Save the current frame** |
-| ![Transparency & zoom](docs/assets/illustrations/03-transparency.svg) | ![Save the current frame](docs/assets/illustrations/05-export.svg) |
+| Playback & timeline | Info & performance | File structure |
+| --- | --- | --- |
+| ![Playback and timeline](docs/assets/real-playback.en.png) | ![Info and performance](docs/assets/real-info.en.png) | ![File structure](docs/assets/real-structure.en.png) |
 
 ## Installation
 
