@@ -1001,12 +1001,48 @@
             bgIndex = -1; localStorage.setItem('svga-bg-index', '-1');
         });
 
-        btnBg.addEventListener('click', function() { cycleBg(); });
-        btnBg.addEventListener('contextmenu', function(e) {
-            e.preventDefault();
-            var willShow = !colorPicker.classList.contains('show');
+        // Short click cycles background; long press (450ms) or right-click opens the palette.
+        var BG_LONG_PRESS_MS = 450;
+        var bgPressTimer = null, bgPressDown = false, bgLongPressed = false;
+
+        function setBgMenu(open) {
+            var willShow = typeof open === 'boolean' ? open : !colorPicker.classList.contains('show');
             if (willShow) closeTopPopups('bg');
             colorPicker.classList.toggle('show', willShow);
+        }
+
+        function clearBgPress() {
+            if (bgPressTimer) { clearTimeout(bgPressTimer); bgPressTimer = null; }
+            bgPressDown = false;
+        }
+
+        btnBg.addEventListener('pointerdown', function(e) {
+            if (e.button !== 0 || colorPicker.classList.contains('show')) return;
+            if (bgPressTimer) clearTimeout(bgPressTimer);
+            bgPressDown = true;
+            bgLongPressed = false;
+            bgPressTimer = setTimeout(function() {
+                bgPressTimer = null;
+                if (!bgPressDown) return;
+                bgLongPressed = true;
+                setBgMenu(true);
+            }, BG_LONG_PRESS_MS);
+        });
+        btnBg.addEventListener('pointerup', clearBgPress);
+        btnBg.addEventListener('pointercancel', clearBgPress);
+        btnBg.addEventListener('pointerleave', function() { if (!bgLongPressed) clearBgPress(); });
+        btnBg.addEventListener('click', function(e) {
+            e.stopPropagation();
+            var wasLong = bgLongPressed;
+            clearBgPress();
+            bgLongPressed = false;
+            if (wasLong) return;
+            if (colorPicker.classList.contains('show')) { setBgMenu(false); return; }
+            cycleBg();
+        });
+        btnBg.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+            setBgMenu();
         });
         document.addEventListener('click', function(e) {
             if (!colorPicker.contains(e.target) && e.target !== btnBg && !btnBg.contains(e.target))
