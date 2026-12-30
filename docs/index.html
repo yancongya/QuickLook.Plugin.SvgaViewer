@@ -1,13 +1,14 @@
 <!doctype html>
-<html lang="zh-CN">
+<html data-finish="purple" lang="zh-CN">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" href="./assets/svga-logo.png"><meta name="description" content="SvgaViewer 为 Windows QuickLook 增加 SVGA 动画预览。选中文件按空格，播放、检查透明背景、查看信息并导出 PNG。">
 <title>SvgaViewer · 在 QuickLook 中预览 SVGA 动画</title>
 <link rel="stylesheet" href="./assets/reference/pag.io/css/main.css">
 <link rel="stylesheet" href="./assets/reference/pag.io/css/pc.css">
-<link rel="stylesheet" href="./page.css?v=20261024-6"><link rel="stylesheet" href="./svga.css?v=20">
+<link rel="stylesheet" href="./page.css?v=20261230-2"><link rel="stylesheet" href="./svga.css?v=22">
 <link rel="stylesheet" href="./hero-brand.css?v=20261101">
+<link rel="stylesheet" href="./preview-ux.css">
 </head>
 <body>
 <a class="skip-link" href="#content">跳到主要内容</a>
@@ -118,5 +119,6 @@ Samples/ · Scripts/</code></pre><a href="./develop.html" data-en="View build an
 </div>
 <div class="help"><button id="help-toggle" type="button" aria-expanded="false" aria-controls="help-panel" aria-label="常见问题"><img src="./assets/reference/pag.qq.com/img/new_official_website/cs.png" width="96" height="96" alt=""></button><aside id="help-panel" hidden><h2 data-en="A few useful answers">开始之前，你可能想知道</h2><details><summary data-en="Is QuickLook required?">需要先安装 QuickLook 吗？</summary><p data-en="Yes. SvgaViewer is a plugin for QuickLook 4.x, not a standalone player.">需要。SvgaViewer 是 QuickLook 4.x 的插件，需要配合 QuickLook 使用。</p></details><details><summary data-en="Does it work on macOS?">支持 macOS 吗？</summary><p data-en="This plugin is for Windows 10/11. It is not a macOS Quick Look extension.">此插件面向 Windows 10/11，不是 macOS 的 Quick Look 扩展。</p></details><details><summary data-en="Where is the PNG saved?">导出的 PNG 保存在哪里？</summary><p data-en="The current frame is saved beside the original SVGA file.">当前帧导出的 PNG 会保存在 SVGA 文件旁边。</p></details><a href="https://github.com/yancongya/QuickLook.Plugin.SvgaViewer/issues" target="_blank" rel="noopener" data-en="View issues and feedback">查看问题与反馈</a></aside></div>
 <script type="module" src="./page.js?v=20261024-4"></script>
+<script defer src="./preview-ux.js"></script>
 </body>
 </html>

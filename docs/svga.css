@@ -108,3 +108,18 @@ body a.btn.blue:hover{background-color:#6227c0;border-color:#6227c0;box-shadow:0
 .ql-what-links{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:18px;font-size:12px}
 .ql-what-links a{font-weight:600;color:#7739d8}
 @media(max-width:800px){.ql-what{padding:34px 0 38px}.ql-what .wrap{width:calc(100% - 48px)}.ql-what-head h2{font-size:19px;line-height:28px}.ql-what-tag{display:none}.ql-what-cells{grid-template-columns:1fr}}
+
+/* Mobile polish: touch targets, readable small copy, and narrow header fit. */
+@media(max-width:800px){
+ body .fixedHeaderContainer .site-brand{min-height:44px;align-items:center}
+ body .fixedHeaderContainer .header-actions>button{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:0}
+ body .fixedHeaderContainer .header-actions #motion{width:44px;min-width:44px;padding:0}
+ body .fixedHeaderContainer .header-cta{display:inline-flex;align-items:center;height:44px}
+ body .hero-quicklinks a{display:inline-flex;align-items:center;min-height:44px;padding:4px 0;font-size:11px}
+ body .hero-quicklinks .ql-info{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+ .download-note{font-size:11px;line-height:20px}
+ .page-footer a{display:inline-flex;align-items:center;min-height:44px}
+ body .development-intro .story-wrap>a,body .developer-links a,body .ql-what-links a,body .merge-notice .merge-link{display:inline-flex;align-items:center;min-height:44px}
+ .page-footer .footer-fine{font-size:11px}
+ body .scene-actions button{width:44px;height:44px}
+}

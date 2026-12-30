@@ -15,13 +15,12 @@
 
 <p align="center"><a href="README.md">English</a> | <a href="README.zh-CN.md">简体中文</a></p>
 
-A [QuickLook](https://github.com/QL-Win/QuickLook) plugin for previewing **SVGA** animation files in a WebView2 panel. It supports both **SVGA 1.x (ZIP)** and **2.x (zlib)** and adds playback controls, a structure inspector, performance telemetry, and PNG export on top of SVGAPlayer-Web. Landing page: https://yancongya.github.io/QuickLook.Plugin.SvgaViewer/
+A [QuickLook](https://github.com/QL-Win/QuickLook) plugin for previewing **SVGA** animation files in a WebView2 panel. It supports both **SVGA 1.x (ZIP)** and **2.x (zlib)** and adds playback controls, a structure inspector, performance telemetry, and PNG export on top of [SVGAPlayer-Web](https://github.com/yyued/SVGAPlayer-Web). Landing page: https://yancongya.github.io/QuickLook.Plugin.SvgaViewer/
 
 ## Related repositories
 
 | Repository | Description |
 | --- | --- |
-| [quicklook-workspace](https://github.com/yancongya/quicklook-workspace) | Workspace (meta) repository for the QuickLook plugin family: shared scripts and manifest |
 | [quicklook-plugin-ship](https://github.com/yancongya/quicklook-plugin-ship) | Development and release guidelines (Agent Skill) for the plugin family |
 | [QuickLook.Plugin.PagViewer](https://github.com/yancongya/QuickLook.Plugin.PagViewer) | PAG animation preview plugin |
 | [QuickLook.Plugin.AlphaVideoViewer](https://github.com/yancongya/QuickLook.Plugin.AlphaVideoViewer) | Alpha-channel transparent video preview plugin |
