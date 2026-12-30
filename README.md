@@ -29,6 +29,8 @@ A [QuickLook](https://github.com/QL-Win/QuickLook) plugin for previewing **SVGA*
 | [QuickLook.Plugin.PluginManager](https://github.com/yancongya/QuickLook.Plugin.PluginManager) | Plugin manager for QuickLook's data folder |
 | [QuickLook](https://github.com/QL-Win/QuickLook) | QuickLook host application |
 
+> Development and release work uses the global [quicklook-plugin-ship](https://github.com/yancongya/quicklook-plugin-ship) Agent Skill. Install it with `skilldo install --url https://github.com/yancongya/quicklook-plugin-ship` (or `skilldo track-local` for a local checkout); this repository does not bundle a copy.
+
 ## Features
 
 - **SVGA 1.x + 2.x**: ZIP (`PK`) detection for 1.x and zlib detection for 2.x, rendered with SVGAPlayer-Web 2.3.1 and JSZip 3.1.4; Priority 10 overrides the built-in ImageViewer for `.svga` files
