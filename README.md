@@ -24,6 +24,8 @@ A [QuickLook](https://github.com/QL-Win/QuickLook) plugin for previewing **SVGA*
 | [quicklook-plugin-ship](https://github.com/yancongya/quicklook-plugin-ship) | Development and release guidelines (Agent Skill) for the plugin family |
 | [QuickLook.Plugin.PagViewer](https://github.com/yancongya/QuickLook.Plugin.PagViewer) | PAG animation preview plugin |
 | [QuickLook.Plugin.AlphaVideoViewer](https://github.com/yancongya/QuickLook.Plugin.AlphaVideoViewer) | Alpha-channel transparent video preview plugin |
+| [QuickLook.Plugin.GalaceanEffectsViewer](https://github.com/yancongya/QuickLook.Plugin.GalaceanEffectsViewer) | Galacean Effects scene preview plugin |
+| [QuickLook.Plugin.MotionViewer](https://github.com/yancongya/QuickLook.Plugin.MotionViewer) | Aggregate preview plugin for PAG, SVGA, Alpha Video and Galacean Effects |
 | [QuickLook.Plugin.PluginManager](https://github.com/yancongya/QuickLook.Plugin.PluginManager) | Plugin manager for QuickLook's data folder |
 | [QuickLook](https://github.com/QL-Win/QuickLook) | QuickLook host application |
 
@@ -105,14 +107,24 @@ The package is `QuickLook.Plugin.SvgaViewer.qlplugin`. `Samples/` contains SVGA 
 ## Project structure
 
 ```
-├── Plugin.cs                       # IViewer entry (Priority 10; .svga + 1.x/2.x header)
-├── SvgaViewerPanel.xaml(.cs)       # WebView2 player panel
-├── Resources/Web/                  # JSZip, SVGAPlayer-Web, and player.html UI
+├── MotionCore/                     # Synced shared-core snapshot (manifest.json verified; do not edit by hand)
+├── MotionModule.targets            # Module compile declaration shared by standalone and aggregate builds
+├── Plugin.cs                       # SVGA format module (.svga + 1.x/2.x header) and standalone entry (Priority 10)
+├── SvgaViewerPanel.xaml(.cs)       # SVGAPlayer playback adapter panel
+├── Resources/Web/                  # JSZip, SVGAPlayer-Web, and player.html format adapter UI
 ├── Samples/                        # Sample SVGA files for manual testing
 ├── Translations.config             # Chinese/English translations
 ├── Scripts/                        # build.ps1 / update-version.ps1
 └── docs/                           # Landing page and docs/assets
 ```
+
+### Shared core and maintenance
+
+This repository owns only the SVGA format business: the `Format` in `Plugin.cs` handles the `.svga` extension, SVGA 1.x ZIP / 2.x zlib header detection and the standalone entry point (Priority 10), while `SvgaViewerPanel` and `Resources/Web` own the SVGAPlayer playback adapter, format-specific UI and runtime.
+
+The shared WPF shell, WebView2 lifecycle, message bridge, export, localization, common player controls, background interaction, performance sampling and shared web layout/interactions are maintained in `MotionViewer.Core/Shared` and synchronized into this repository as the `MotionCore/` snapshot (with a `manifest.json` hash) by `sync-motion-core.py`. Do not edit `MotionCore/` by hand: change the shared core at its source, sync it, then verify and build both the standalone and aggregate plugins.
+
+[QuickLook.Plugin.MotionViewer](https://github.com/yancongya/QuickLook.Plugin.MotionViewer) is the aggregate four-format preview plugin (Priority 101, with a format takeover menu) and reuses the same shared core and four format modules. In the aggregate workspace, `scripts/build-motion.ps1` first syncs the core snapshots automatically and then builds MotionViewer directly from the latest format-module sources, so shared-core fixes and format-business updates in this repository flow into the aggregate preview plugin on its next build. The standalone plugin keeps its own Priority and package and is released separately.
 
 ## Feedback
 
