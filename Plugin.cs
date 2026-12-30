@@ -5,23 +5,14 @@ using QuickLook.Common.Plugin;
 
 namespace QuickLook.Plugin.SvgaViewer
 {
-    public class Plugin : IViewer
+    internal sealed class Format : MotionCore.IFormat
     {
-        private static double _lastWidth = 600;
-        private static double _lastHeight = 440;
-
-        private SvgaViewerPanel _viewerPanel;
-
-        public int Priority => 10;
-
-        public void Init()
-        {
-        }
+        public bool SupportsPath(string path) =>
+            path.EndsWith(".svga", StringComparison.OrdinalIgnoreCase);
 
         public bool CanHandle(string path)
         {
             if (Directory.Exists(path)) return false;
-            if (!path.EndsWith(".svga", StringComparison.OrdinalIgnoreCase)) return false;
 
             try
             {
@@ -48,35 +39,21 @@ namespace QuickLook.Plugin.SvgaViewer
             }
         }
 
-        public void Prepare(string path, ContextObject context)
+        public string TitleSuffix => "";
+        public MotionCore.MotionShell Create(string path)
         {
-            context.SetPreferredSizeFit(new Size(_lastWidth, _lastHeight), 0.9);
-        }
-
-        public void View(string path, ContextObject context)
-        {
-            _viewerPanel = new SvgaViewerPanel();
-            _viewerPanel.SetTheme(context.Theme);
-            _viewerPanel.LoadFile(path);
-
-            context.ViewerContent = _viewerPanel;
-            context.Title = $"{Path.GetFileName(path)}";
-
-            _viewerPanel.Dispatcher.Invoke(() => { context.IsBusy = false; },
-                System.Windows.Threading.DispatcherPriority.Loaded);
-        }
-
-        public void Cleanup()
-        {
-            if (_viewerPanel != null)
-            {
-                _lastWidth = _viewerPanel.ActualWidth > 0 ? _viewerPanel.ActualWidth : _lastWidth;
-                _lastHeight = _viewerPanel.ActualHeight > 0 ? _viewerPanel.ActualHeight : _lastHeight;
-            }
-
-            _viewerPanel?.Dispose();
-            _viewerPanel = null;
-            GC.SuppressFinalize(this);
+            var panel = new SvgaViewerPanel();
+            return panel;
         }
     }
+
+#if !MOTION_BUNDLE
+    public sealed class Plugin : MotionCore.Viewer
+    {
+        private static readonly Format Module = new Format();
+        public Plugin() : base(600, 440) { }
+        public override int Priority => 10;
+        internal override MotionCore.IFormat Candidate(string path) => Module.SupportsPath(path) ? Module : null;
+    }
+#endif
 }

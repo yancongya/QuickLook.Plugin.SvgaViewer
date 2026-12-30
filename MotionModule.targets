@@ -1,0 +1,6 @@
+<Project>
+  <ItemGroup>
+    <Compile Include="$(MSBuildThisFileDirectory)Plugin.cs" Link="SvgaViewer\%(Filename)%(Extension)" />
+    <Compile Include="$(MSBuildThisFileDirectory)SvgaViewerPanel.xaml.cs" Link="SvgaViewer\%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

@@ -47,18 +47,17 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Compile Include="Plugin.cs" />
-    <Compile Include="SvgaViewerPanel.xaml.cs" />
     <Compile Include="Properties\*.cs" />
-    <Page Include="SvgaViewerPanel.xaml">
-      <SubType>Designer</SubType>
-      <Generator>MSBuild:Compile</Generator>
-    </Page>
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="QuickLook.Common" Version="4.5.0" />
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.2739.15" />
-    <PackageReference Include="System.Text.Json" Version="6.0.10" />
   </ItemGroup>
+  <PropertyGroup>
+    <MotionCoreRoot Condition="'$(MotionCoreRoot)' == '' and Exists('..\MotionViewer.Core\Shared\MotionCore.targets')">..\MotionViewer.Core\Shared</MotionCoreRoot>
+    <MotionCoreRoot Condition="'$(MotionCoreRoot)' == ''">MotionCore</MotionCoreRoot>
+  </PropertyGroup>
+  <Import Project="MotionModule.targets" />
+  <Import Project="$(MotionCoreRoot)\MotionCore.targets" />
 </Project>

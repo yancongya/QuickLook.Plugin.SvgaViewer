@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html>
+<html data-player="svga">
 <head>
     <meta charset="utf-8">
-    <style>
+    <link rel="stylesheet" href="motion-ui.css">
+<style>
         :root {
             --bg: #202020;
             --fg: #cccccc;
@@ -16,36 +17,6 @@
             background: var(--bg); font-family: 'Segoe UI', sans-serif;
             user-select: none;
         }
-        .icon { font-family: 'Segoe MDL2 Assets', 'Segoe Fluent Icons'; font-size: 14px; }
-
-        #container {
-            width: 100%; height: 100%;
-            display: flex; align-items: center; justify-content: center;
-            position: relative;
-        }
-
-        #bgLayer { position: absolute; inset: 0; z-index: 0; }
-        #bgLayer.checker {
-            background-color: #ffffff;
-            background-image:
-                linear-gradient(45deg, #e0e0e0 25%, transparent 25%),
-                linear-gradient(-45deg, #e0e0e0 25%, transparent 25%),
-                linear-gradient(45deg, transparent 75%, #e0e0e0 75%),
-                linear-gradient(-45deg, transparent 75%, #e0e0e0 75%);
-            background-size: 16px 16px;
-            background-position: 0 0, 0 8px, 8px -8px, -8px 0;
-        }
-        #bgLayer.checker.dark {
-            background-color: #2a2a2a;
-            background-image:
-                linear-gradient(45deg, #333 25%, transparent 25%),
-                linear-gradient(-45deg, #333 25%, transparent 25%),
-                linear-gradient(45deg, transparent 75%, #333 75%),
-                linear-gradient(-45deg, transparent 75%, #333 75%);
-        }
-        #bgLayer.white { background: #ffffff; }
-        #bgLayer.black { background: #000000; }
-        #bgLayer.default { background: var(--bg); }
 
         #canvas {
             position: relative; z-index: 1;
@@ -56,30 +27,6 @@
             width: 100%; height: 100%;
             overflow: hidden;
         }
-
-        #zoomInfo {
-            position: absolute; top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            background: rgba(80,80,80,0.9); color: #fff;
-            padding: 4px 14px; border-radius: 5px;
-            font-size: 18px; pointer-events: none;
-            opacity: 0; z-index: 20; transition: opacity 0.2s;
-        }
-
-        #topBar {
-            position: absolute; top: 8px; right: 8px;
-            display: flex; gap: 4px;
-            z-index: 25; opacity: 1; transition: opacity 0.3s;
-        }
-        #topBar.hidden { opacity: 0; pointer-events: none; }
-        #topBar .btn {
-            width: 24px; height: 24px;
-            background: transparent; border: none; color: var(--fg);
-            cursor: pointer; display: flex; align-items: center; justify-content: center;
-            border-radius: 2px; transition: background 0.1s;
-        }
-        #topBar .btn:hover { background: rgba(255,255,255,0.1); }
-        #topBar .btn .icon { font-size: 12px; }
 
         #metaPanel {
             position: absolute; top: 36px; right: 8px;
@@ -109,77 +56,6 @@
         #metaPanel::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
         #metaPanel::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.3); }
 
-        #colorPicker {
-            position: absolute; top: 36px; right: 8px;
-            background: var(--control-bg);
-            padding: 8px; border-radius: 4px;
-            display: none; z-index: 21;
-            flex-direction: column; gap: 6px;
-        }
-        #colorPicker.show { display: flex; }
-        #colorPicker input[type="color"] {
-            width: 100%; height: 28px; border: none;
-            cursor: pointer; background: transparent;
-        }
-        .colorSwatches { display: flex; gap: 4px; }
-        .swatch {
-            width: 20px; height: 20px; border: 1px solid rgba(255,255,255,0.2);
-            cursor: pointer; border-radius: 2px;
-        }
-        .swatch:hover { border-color: var(--fg); }
-
-        #controls {
-            position: absolute; bottom: 0; left: 0; right: 0;
-            height: 32px; background: var(--control-bg);
-            display: flex; align-items: center; padding: 0 8px;
-            opacity: 1; transition: opacity 0.3s ease; z-index: 25;
-        }
-        #controls.hidden { opacity: 0; pointer-events: none; }
-
-        .btn {
-            background: transparent; border: none; color: var(--fg);
-            width: 32px; height: 32px; cursor: pointer;
-            display: flex; align-items: center; justify-content: center;
-            border-radius: 4px; transition: all 0.15s; flex-shrink: 0;
-            position: relative;
-        }
-        .btn:hover { background: rgba(255,255,255,0.1); }
-        .btn:active { background: rgba(255,255,255,0.15); }
-        .btn.active { color: var(--accent); }
-        .btn.pinned {
-            background: rgba(255,255,255,0.18);
-            color: var(--accent);
-            box-shadow: inset 0 -2px 0 var(--accent);
-        }
-
-        #progressWrap {
-            flex: 1; height: 10px; margin: 0 6px;
-            position: relative; cursor: pointer;
-            display: flex; align-items: center;
-        }
-        #progressBg {
-            position: absolute; left: 10px; right: 10px;
-            height: 1px; background: rgba(255,255,255,0.2);
-            top: 50%; transform: translateY(-50%);
-        }
-        #progressFill {
-            position: absolute; left: 10px; width: 0;
-            height: 1px; background: var(--fg);
-            top: 50%; transform: translateY(-50%);
-        }
-        #progressThumb {
-            position: absolute; left: 10px;
-            width: 10px; height: 10px;
-            border: 1px solid var(--fg); border-radius: 50%;
-            background: transparent;
-            top: 50%; transform: translate(-50%, -50%);
-            opacity: 0; transition: opacity 0.15s, background 0.15s; z-index: 2;
-        }
-        #progressWrap:hover #progressThumb { opacity: 1; }
-        #progressWrap.dragging #progressThumb { opacity: 1; background: var(--fg); }
-        #progressWrap:hover #progressFill { height: 2px; }
-        #progressWrap:hover #progressBg { height: 2px; }
-
         #time {
             color: var(--fg); font-size: 11px;
             font-family: 'Segoe UI', sans-serif;
@@ -187,61 +63,8 @@
             flex-shrink: 0; white-space: nowrap;
         }
 
-        #volumeLayer {
-            position: absolute; bottom: 32px; right: 8px;
-            width: 130px; height: 32px;
-            background: var(--control-bg);
-            display: flex; align-items: center; justify-content: center;
-            opacity: 0; pointer-events: none;
-            transition: opacity 0.15s; z-index: 26;
-        }
-        #volumeLayer.show { opacity: 1; pointer-events: auto; }
-        #volumeSlider {
-            width: 110px; height: 4px;
-            -webkit-appearance: none; appearance: none;
-            background: rgba(255,255,255,0.2); outline: none;
-            border-radius: 2px; cursor: pointer;
-        }
-        #volumeSlider::-webkit-slider-thumb {
-            -webkit-appearance: none; width: 10px; height: 10px;
-            background: var(--fg); border-radius: 50%; cursor: pointer;
-        }
-
-        #status {
-            position: absolute; top: 50%; left: 50%;
-            transform: translate(-50%, -50%);
-            color: var(--fg-alt); font-size: 13px; z-index: 1;
-        }
-
-        #toast {
-            position: absolute; bottom: 44px; left: 50%;
-            transform: translateX(-50%);
-            background: rgba(80,80,80,0.95); color: #fff;
-            padding: 6px 16px; border-radius: 4px;
-            font-size: 12px; pointer-events: none;
-            opacity: 0; z-index: 30; transition: opacity 0.3s;
-        }
-        #toast.show { opacity: 1; }
-
         /* Debug & playback options popup */
-        #optsMenu {
-            position: absolute; top: 36px; right: 8px; width: 224px;
-            background: var(--control-bg); border: 1px solid rgba(255,255,255,0.12);
-            border-radius: 6px; padding: 8px 10px; color: var(--fg); font-size: 11px;
-            display: none; flex-direction: column; gap: 7px; z-index: 22;
-            box-shadow: 0 6px 18px rgba(0,0,0,0.45);
-        }
-        #optsMenu.show { display: flex; }
-        .opt-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-        .opt-row label { color: var(--fg-alt); font-size: 10px; white-space: nowrap; }
-        .opt-pills { display: flex; gap: 3px; flex-wrap: wrap; justify-content: flex-end; }
-        .opt-pill {
-            padding: 2px 6px; border-radius: 3px; border: 1px solid rgba(255,255,255,0.15);
-            background: transparent; color: var(--fg-alt); font-size: 10px; cursor: pointer;
-        }
-        .opt-pill:hover { color: var(--fg); border-color: rgba(255,255,255,0.3); }
-        .opt-pill.active { background: rgba(255,255,255,0.16); color: var(--accent); border-color: var(--accent); }
-        .opt-chk { accent-color: var(--accent); cursor: pointer; }
+
         .opt-range-inp {
             width: 46px; padding: 2px 4px; background: rgba(0,0,0,0.3);
             border: 1px solid rgba(255,255,255,0.18); border-radius: 3px;
@@ -263,24 +86,13 @@
             flex-direction: column; overflow: hidden;
             transition: background 0.18s ease;
         }
-        #perfOverlay:hover { background: rgba(16, 16, 16, 0.44); }
-        #perfOverlay.show { display: flex; }
-        #perfDot {
-            display: inline-block; width: 6px; height: 6px; border-radius: 50%;
-            background: #66bb6a; margin-right: 5px; vertical-align: middle;
-            box-shadow: 0 0 4px rgba(102,187,106,0.7);
-        }
+
         #btnCopyPerf {
             background: transparent; border: none; color: rgba(255,255,255,0.55);
             cursor: pointer; font-size: 10px; padding: 1px 3px; border-radius: 3px;
             font-family: 'Segoe MDL2 Assets', 'Segoe Fluent Icons';
         }
-        #btnCopyPerf:hover { color: #ffffff; background: rgba(255,255,255,0.12); }
-        #perfResizeHandle {
-            position: absolute; top: 0; left: 0;
-            width: 12px; height: 12px; cursor: nwse-resize;
-            z-index: 3; opacity: 0.45; transition: opacity 0.15s;
-        }
+
         #perfResizeHandle::before {
             content: ''; position: absolute; top: 3px; left: 3px;
             width: 6px; height: 6px;
@@ -288,46 +100,9 @@
             border-left: 2px solid rgba(255,255,255,0.75);
             border-top-left-radius: 1px;
         }
-        #perfResizeL {
-            position: absolute; top: 12px; left: 0; bottom: 0; width: 6px;
-            cursor: ew-resize; z-index: 2;
-        }
-        #perfResizeT {
-            position: absolute; top: 0; left: 12px; right: 28px; height: 6px;
-            cursor: ns-resize; z-index: 2;
-        }
-        #perfOverlay:hover #perfResizeHandle { opacity: 1; }
-        #perfHeader {
-            display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 5px; cursor: grab; color: #d8d8d8;
-            font-size: 10px; font-weight: 600; flex-shrink: 0;
-            padding-left: 6px; gap: 6px;
-        }
-        #perfHeader:active { cursor: grabbing; }
-        #perfDragGrip {
-            font-size: 11px; color: rgba(255,255,255,0.45);
-            letter-spacing: -1px; cursor: grab; transition: color 0.15s;
-        }
-        #perfHeader:hover #perfDragGrip { color: #ffffff; }
-        #perfMetaGrid {
-            display: grid; grid-template-columns: repeat(4, 1fr);
-            gap: 4px 8px; margin-bottom: 6px;
-            padding: 2px 2px 6px 2px; border-bottom: 1px solid rgba(255,255,255,0.18);
-            flex-shrink: 0;
-        }
-        .pm-cell { display: flex; flex-direction: column; min-width: 0; }
-        .pm-k { font-size: 9px; color: #cccccc; white-space: nowrap; }
+
         .pm-v { font-size: 11px; font-weight: 600; color: #ffffff; font-family: 'Consolas', 'Segoe UI', monospace; white-space: nowrap; }
-        .pm-sub {
-            grid-column: 1 / -1; display: flex; justify-content: space-between;
-            font-size: 9px; color: #dcdcdc; padding-top: 2px;
-        }
-        #perfChart {
-            width: 100%; flex: 1; min-height: 28px; display: block;
-            background: transparent; border-radius: 2px;
-            margin-bottom: 4px;
-            filter: drop-shadow(0 1px 2px rgba(0,0,0,0.9));
-        }
+
         .perf-row {
             display: grid; grid-template-columns: 46px 1fr 1fr 1fr;
             gap: 2px; line-height: 1.45; flex-shrink: 0;
@@ -335,43 +110,9 @@
             font-size: 9.5px;
         }
         .perf-row .p-name { color: #d0d0d0; font-family: 'Segoe UI', sans-serif; }
-        .perf-row .p-val { text-align: right; color: #ffffff; }
 
         /* File structure single panel (independent, sortable, resizable, inline edit) */
-        #structPanel {
-            position: absolute; top: 36px; right: 8px; bottom: 42px;
-            width: 336px; min-width: 260px; max-width: 520px;
-            background: var(--control-bg);
-            border: 1px solid rgba(255,255,255,0.1);
-            border-radius: 6px; color: var(--fg); font-size: 11px;
-            z-index: 21; display: none; flex-direction: column;
-            box-shadow: 0 6px 20px rgba(0,0,0,0.45);
-        }
-        #structPanel.show { display: flex; }
-        #structResizeL {
-            position: absolute; top: 0; left: 0; bottom: 0; width: 6px;
-            cursor: ew-resize; z-index: 3;
-        }
-        #structResizeL:hover { background: rgba(255,255,255,0.18); border-top-left-radius: 6px; border-bottom-left-radius: 6px; }
-        .struct-top {
-            display: flex; align-items: center; gap: 6px;
-            padding: 8px 10px; border-bottom: 1px solid rgba(255,255,255,0.08);
-            flex-shrink: 0; font-weight: 600;
-        }
-        #structTitle { flex-shrink: 0; font-size: 12px; }
-        #structSearch {
-            flex: 1; min-width: 0; padding: 3px 8px;
-            background: rgba(0,0,0,0.25); border: 1px solid rgba(255,255,255,0.12);
-            border-radius: 4px; color: var(--fg); font-size: 11px; outline: none;
-        }
-        #structSearch:focus { border-color: var(--accent); }
-        #btnStructClose {
-            width: 20px; height: 20px; border: none; background: transparent;
-            color: var(--fg-alt); cursor: pointer; border-radius: 4px;
-            display: flex; align-items: center; justify-content: center; font-size: 12px;
-            flex-shrink: 0;
-        }
-        #btnStructClose:hover { background: rgba(255,255,255,0.1); color: var(--fg); }
+
         .struct-reset {
             background: transparent; border: 1px solid rgba(255,255,255,0.2);
             color: var(--fg-alt); border-radius: 4px; padding: 2px 6px;
@@ -385,19 +126,7 @@
             border-bottom: 1px solid rgba(255,255,255,0.08);
             font-size: 10px; color: var(--fg-alt); flex-shrink: 0;
         }
-        .struct-col {
-            cursor: pointer; user-select: none; white-space: nowrap;
-            overflow: hidden; text-overflow: ellipsis;
-        }
-        .struct-col:hover { color: var(--fg); }
-        .struct-col.num { text-align: right; }
-        .struct-col.sorted { color: var(--accent); }
-        .struct-body {
-            flex: 1; overflow-y: auto; padding: 4px 6px;
-        }
-        .struct-body::-webkit-scrollbar { width: 4px; }
-        .struct-body::-webkit-scrollbar-track { background: transparent; }
-        .struct-body::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.2); border-radius: 2px; }
+
         .s-row {
             display: grid; grid-template-columns: 1fr 48px 66px 54px;
             gap: 6px; align-items: center; min-height: 26px; padding: 3px 6px;
@@ -406,9 +135,7 @@
         }
         .s-row:hover { background: rgba(255,255,255,0.07); }
         .s-row.selected { background: rgba(255,255,255,0.16); color: #fff; }
-        .s-name {
-            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-        }
+
         .s-type {
             font-size: 9px; padding: 2px 5px; border-radius: 4px;
             background: rgba(255,255,255,0.08); color: #b8c4d0;
@@ -434,22 +161,7 @@
             color: var(--fg); font-size: 11px; outline: none; min-width: 0;
         }
         .s-inline-edit input[type="text"]:focus { border-color: var(--accent); }
-        .insp-btn {
-            padding: 3px 8px; background: rgba(255,255,255,0.16);
-            border: 1px solid var(--accent); border-radius: 4px;
-            color: var(--accent); cursor: pointer; font-size: 10px; white-space: nowrap;
-        }
-        .insp-btn:hover { background: rgba(255,255,255,0.24); }
-        .struct-footer {
-            padding: 6px 10px; border-top: 1px solid rgba(255,255,255,0.08);
-            font-size: 10px; color: var(--fg-alt); flex-shrink: 0;
-            display: flex; flex-wrap: wrap; gap: 4px; align-items: center;
-        }
-        .sf-tag {
-            padding: 1px 6px; border-radius: 3px;
-            background: rgba(255,255,255,0.07); color: var(--fg);
-            font-size: 10px; white-space: nowrap;
-        }
+
     </style>
 </head>
 <body>
@@ -461,23 +173,7 @@
         <div id="zoomInfo"></div>
         <div id="toast"></div>
 
-        <div id="topBar">
-            <button class="btn" id="btnStruct" title="文件结构 (F)">
-                <span class="icon">&#xE8FD;</span>
-            </button>
-            <button class="btn" id="btnMeta" title="文件信息与性能监控 (L)">
-                <span class="icon">&#xE946;</span>
-            </button>
-            <button class="btn" id="btnSave" title="保存为PNG">
-                <span class="icon">&#xE74B;</span>
-            </button>
-            <button class="btn" id="btnBg" title="切换背景">
-                <span class="icon">&#xEF1F;</span>
-            </button>
-            <button class="btn" id="btnOpts" title="播放与调试选项">
-                <span class="icon">&#xE713;</span>
-            </button>
-        </div>
+        <div id="topBar"></div>
         <div id="optsMenu">
             <div class="opt-row"><label id="lblOptReverse">倒放</label><input type="checkbox" id="chkReverse" class="opt-chk"></div>
             <div class="opt-row"><label id="lblOptFillMode">停帧模式</label><div class="opt-pills" id="grpFillMode"><button class="opt-pill active" data-val="Forward" id="optFwd">停在末帧</button><button class="opt-pill" data-val="Backward" id="optBwd">停在首帧</button></div></div>
@@ -497,12 +193,7 @@
         </div>
         <div id="structPanel">
             <div id="structResizeL"></div>
-            <div class="struct-top">
-                <span id="structTitle">文件结构</span>
-                <input type="text" id="structSearch" placeholder="搜索键名...">
-                <button class="struct-reset" id="btnResetDynTop">重置动态元素</button>
-                <button id="btnStructClose" title="关闭">&#x2715;</button>
-            </div>
+            <div class="struct-top"><button class="struct-reset" id="btnResetDynTop">重置动态元素</button></div>
             <div class="struct-header" id="structHeader">
                 <div class="struct-col" data-sort="name" id="colName">名称 / 键名</div>
                 <div class="struct-col" data-sort="type" id="colType">类型</div>
@@ -512,63 +203,22 @@
             <div class="struct-body" id="structBody"></div>
             <div class="struct-footer" id="structFooter">提示：点击表头可排序，双击行可替换图片/文本</div>
         </div>
-        <div id="perfOverlay">
-            <div id="perfResizeHandle"></div>
-            <div id="perfResizeL"></div>
-            <div id="perfResizeT"></div>
-            <div id="perfHeader">
-                <span><span id="perfDot"></span><span id="perfTitle">文件信息与性能</span></span>
-                <span id="perfFrameLabel">0 / 0</span>
-                <button id="btnCopyPerf" title="复制摘要">&#xE8C8;</button>
-                <span id="perfDragGrip">&#x22EE;&#x22EE;</span>
-            </div>
-            <div id="perfMetaGrid"></div>
-            <canvas id="perfChart" width="232" height="48"></canvas>
-            <div class="perf-row"><span class="p-name" id="pFpsLabel">帧率</span><span class="p-val" id="pFpsCur">0</span><span class="p-val" id="pFpsAvg">平均 0</span><span class="p-val" id="pFpsMin">最低 0</span></div>
-            <div class="perf-row"><span class="p-name" id="pRenderLabel" style="color:#0096D8">渲染</span><span class="p-val" id="pRenderCur">0 μs</span><span class="p-val" id="pRenderAvg">平均 0</span><span class="p-val" id="pRenderMax">最高 0</span></div>
-            <div class="perf-row"><span class="p-name" id="pIntervalLabel" style="color:#DDB259">帧间隔</span><span class="p-val" id="pIntervalCur">0 ms</span><span class="p-val" id="pIntervalAvg">平均 0</span><span class="p-val" id="pIntervalMax">最高 0</span></div>
-        </div>
+        <div id="perfOverlay" data-metrics="Fps Render Interval"></div>
         <div id="colorPicker">
             <div class="colorSwatches">
-                <div class="swatch" data-bg="default" style="background:var(--bg)" title="默认"></div>
-                <div class="swatch" data-bg="checker" style="background:repeating-conic-gradient(#e0e0e0 0% 25%, #fff 0% 50%) 50%/8px 8px" title="棋盘格"></div>
-                <div class="swatch" data-bg="white" style="background:#fff" title="白色"></div>
-                <div class="swatch" data-bg="black" style="background:#000" title="黑色"></div>
             </div>
-            <input type="color" id="customColor" value="#202020" title="自定义颜色">
         </div>
 
-        <div id="controls">
-            <button class="btn" id="btnPlayPause" title="播放 / 暂停">
-                <span class="icon">&#xE768;</span>
-            </button>
-            <button class="btn" id="btnPrevFrame" title="上一帧">
-                <span class="icon">&#xE76B;</span>
-            </button>
-            <button class="btn" id="btnNextFrame" title="下一帧">
-                <span class="icon">&#xE76C;</span>
-            </button>
-            <button class="btn active" id="btnLoop" title="循环">
-                <span class="icon">&#xE777;</span>
-            </button>
-            <div id="progressWrap">
-                <div id="progressBg"></div>
-                <div id="progressFill"></div>
-                <div id="progressThumb"></div>
-            </div>
-            <span id="time">00:00 / 00:00</span>
-            <button class="btn" id="btnMute" title="音量">
-                <span class="icon" id="volumeIcon">&#xE767;</span>
-            </button>
-        </div>
-        <div id="volumeLayer">
-            <input type="range" id="volumeSlider" min="0" max="100" value="100" step="1">
-        </div>
+        <div id="controls"></div>
+        <div id="volumeLayer"></div>
         <div id="status"></div>
     </div>
 
     <!-- JSZip for SVGA 1.x support (both required by SVGAPlayer-Web) -->
-    <script src="https://assets.local/jszip.min.js"></script>
+    <script src="motion-layout.js" data-features=""></script>
+    <script src="motion-ui.js"></script>
+    <script src="motion-interactions.js"></script>
+<script src="https://assets.local/jszip.min.js"></script>
     <script src="https://assets.local/jszip-utils.min.js"></script>
     <!-- SVGAPlayer-Web -->
     <script src="https://assets.local/svga.min.js"></script>
@@ -687,7 +337,6 @@
         var structBody = document.getElementById('structBody');
         var structTitle = document.getElementById('structTitle');
         var structSearch = document.getElementById('structSearch');
-        var btnStructClose = document.getElementById('btnStructClose');
         var structResizeL = document.getElementById('structResizeL');
         var btnResetDynTop = document.getElementById('btnResetDynTop');
         var structFooter = document.getElementById('structFooter');
@@ -696,7 +345,6 @@
         var colSize = document.getElementById('colSize');
         var colBytes = document.getElementById('colBytes');
         var perfOverlay = document.getElementById('perfOverlay');
-        var perfHeader = document.getElementById('perfHeader');
         var perfMetaGrid = document.getElementById('perfMetaGrid');
         var perfChart = document.getElementById('perfChart');
         var perfFrameLabel = document.getElementById('perfFrameLabel');
@@ -706,15 +354,11 @@
         var pFpsLabel = document.getElementById('pFpsLabel');
         var pRenderLabel = document.getElementById('pRenderLabel');
         var pIntervalLabel = document.getElementById('pIntervalLabel');
-        var zoomInfoEl = document.getElementById('zoomInfo');
         var colorPicker = document.getElementById('colorPicker');
         var customColor = document.getElementById('customColor');
-        var volumeIcon = document.getElementById('volumeIcon');
         var volumeLayer = document.getElementById('volumeLayer');
         var volumeSlider = document.getElementById('volumeSlider');
-        var progressWrap = document.getElementById('progressWrap');
         var progressFill = document.getElementById('progressFill');
-        var progressThumb = document.getElementById('progressThumb');
         var timeEl = document.getElementById('time');
         var toastEl = document.getElementById('toast');
 
@@ -723,7 +367,6 @@
         var svgaData = null;
         var isPlaying = false, isLooping = true, isDragging = false;
         var totalFrames = 0, fps = 20, currentFrame = 0, fileSize = 0;
-        var hideTimer = null;
         var volume = 1.0;
         var isMuted = false;
         var svgaMeta = null;
@@ -741,8 +384,6 @@
         var perfDrag = { active: false, startX: 0, startY: 0, origLeft: 0, origTop: 0 };
         var perfResize = { mode: '', startX: 0, startY: 0, origW: 0, origH: 0, rightX: 0, bottomY: 0 };
         var perfResizeHandle = document.getElementById('perfResizeHandle');
-        var perfResizeL = document.getElementById('perfResizeL');
-        var perfResizeT = document.getElementById('perfResizeT');
         var SAFE_TOP = 36, SAFE_BOTTOM = 42, SAFE_SIDE = 8, MIN_PERF_W = 232, MIN_PERF_H = 200;
         var selectedItem = null;
         var structNodeList = [];
@@ -790,13 +431,7 @@
         applyI18n();
 
         // --- Toast ---
-        var toastTimer = null;
-        function showToast(msg) {
-            toastEl.textContent = msg;
-            toastEl.classList.add('show');
-            if (toastTimer) clearTimeout(toastTimer);
-            toastTimer = setTimeout(function() { toastEl.classList.remove('show'); }, 1500);
-        }
+        function showToast(message) { MotionUI.toast(message); }
 
         // --- Unified Info & Performance Overlay ---
         function setPerfVisible(show) {
@@ -805,102 +440,7 @@
             if (perfVisible) { clampPerfOverlay(); drawPerfChart(); }
         }
 
-        function clampPerfOverlay() {
-            if (!perfOverlay || !perfVisible) return;
-            var cw = document.documentElement.clientWidth;
-            var ch = document.documentElement.clientHeight;
-            var availH = Math.max(100, ch - SAFE_TOP - SAFE_BOTTOM);
-            var rect = perfOverlay.getBoundingClientRect();
-            if (rect.width === 0) return;
-            var w = Math.max(MIN_PERF_W, Math.min(rect.width, Math.max(MIN_PERF_W, cw - SAFE_SIDE * 2)));
-            var h = Math.min(Math.max(rect.height, MIN_PERF_H), availH);
-            perfOverlay.style.width = w + 'px';
-            if (perfOverlay.style.height) perfOverlay.style.height = h + 'px';
-            if (perfOverlay.style.left && perfOverlay.style.left !== 'auto') {
-                var curH = perfOverlay.getBoundingClientRect().height;
-                var l = Math.max(SAFE_SIDE, Math.min(cw - w - SAFE_SIDE, parseFloat(perfOverlay.style.left) || rect.left));
-                var t = Math.max(SAFE_TOP, Math.min(ch - curH - SAFE_BOTTOM, parseFloat(perfOverlay.style.top) || rect.top));
-                perfOverlay.style.left = l + 'px';
-                perfOverlay.style.top = t + 'px';
-            } else {
-                var curH2 = perfOverlay.getBoundingClientRect().height;
-                var r = Math.max(SAFE_SIDE, Math.min(cw - w - SAFE_SIDE, parseFloat(perfOverlay.style.right) || 10));
-                var b = Math.max(SAFE_BOTTOM, Math.min(ch - curH2 - SAFE_TOP, parseFloat(perfOverlay.style.bottom) || SAFE_BOTTOM));
-                perfOverlay.style.right = r + 'px';
-                perfOverlay.style.bottom = b + 'px';
-            }
-        }
-
-        function startPerfResize(mode, e) {
-            if (e.button !== 0) return;
-            e.stopPropagation();
-            e.preventDefault();
-            var rect = perfOverlay.getBoundingClientRect();
-            var cw = document.documentElement.clientWidth;
-            var ch = document.documentElement.clientHeight;
-            var safeBottomEdge = Math.min(rect.bottom, ch - SAFE_BOTTOM);
-            perfOverlay.style.left = 'auto';
-            perfOverlay.style.top = 'auto';
-            perfOverlay.style.right = Math.max(SAFE_SIDE, cw - rect.right) + 'px';
-            perfOverlay.style.bottom = Math.max(SAFE_BOTTOM, ch - safeBottomEdge) + 'px';
-            perfResize.mode = mode;
-            perfResize.startX = e.clientX;
-            perfResize.startY = e.clientY;
-            perfResize.origW = rect.width;
-            perfResize.origH = rect.height;
-            perfResize.rightX = rect.right;
-            perfResize.bottomY = safeBottomEdge;
-        }
-        if (perfResizeHandle) perfResizeHandle.addEventListener('mousedown', function(e) { startPerfResize('nw', e); });
-        if (perfResizeL) perfResizeL.addEventListener('mousedown', function(e) { startPerfResize('w', e); });
-        if (perfResizeT) perfResizeT.addEventListener('mousedown', function(e) { startPerfResize('n', e); });
-
-        document.addEventListener('mousemove', function(e) {
-            if (!perfResize.mode) return;
-            var maxW = Math.min(420, perfResize.rightX - SAFE_SIDE);
-            var maxH = Math.min(340, perfResize.bottomY - SAFE_TOP);
-            if (perfResize.mode === 'nw' || perfResize.mode === 'w') {
-                var newW = Math.max(MIN_PERF_W, Math.min(maxW, perfResize.origW + (perfResize.startX - e.clientX)));
-                perfOverlay.style.width = newW + 'px';
-            }
-            if (perfResize.mode === 'nw' || perfResize.mode === 'n') {
-                var newH = Math.max(MIN_PERF_H, Math.min(maxH, perfResize.origH + (perfResize.startY - e.clientY)));
-                perfOverlay.style.height = newH + 'px';
-            }
-            drawPerfChart();
-        });
-        document.addEventListener('mouseup', function() { perfResize.mode = ''; });
-        window.addEventListener('resize', function() { clampPerfOverlay(); drawPerfChart(); });
-
-        if (perfHeader) {
-            perfHeader.addEventListener('mousedown', function(e) {
-                if (e.button !== 0) return;
-                e.stopPropagation();
-                var rect = perfOverlay.getBoundingClientRect();
-                perfOverlay.style.right = 'auto';
-                perfOverlay.style.bottom = 'auto';
-                perfOverlay.style.left = rect.left + 'px';
-                perfOverlay.style.top = rect.top + 'px';
-                perfDrag.active = true;
-                perfDrag.startX = e.clientX;
-                perfDrag.startY = e.clientY;
-                perfDrag.origLeft = rect.left;
-                perfDrag.origTop = rect.top;
-            });
-            document.addEventListener('mousemove', function(e) {
-                if (!perfDrag.active) return;
-                var cw = document.documentElement.clientWidth;
-                var ch = document.documentElement.clientHeight;
-                var rect = perfOverlay.getBoundingClientRect();
-                var w = rect.width || 256;
-                var h = rect.height || MIN_PERF_H;
-                var nx = Math.max(SAFE_SIDE, Math.min(cw - w - SAFE_SIDE, perfDrag.origLeft + e.clientX - perfDrag.startX));
-                var ny = Math.max(SAFE_TOP, Math.min(ch - h - SAFE_BOTTOM, perfDrag.origTop + e.clientY - perfDrag.startY));
-                perfOverlay.style.left = nx + 'px';
-                perfOverlay.style.top = ny + 'px';
-            });
-            document.addEventListener('mouseup', function() { perfDrag.active = false; });
-        }
+        var clampPerfOverlay = MotionUI.bindPerfPanel(perfDrag, perfResize, () => perfVisible, drawPerfChart);
 
         function updateMetaPanel() {
             if (!svgaMeta || !perfMetaGrid) return;
@@ -929,159 +469,25 @@
 
         var metaPinned = false;
         // Top-bar panels/popups are mutually exclusive: only one can stay pinned/open at a time.
-        function closeTopPopups(keep) {
-            if (keep !== 'meta' && metaPinned) toggleMetaPanel(false);
-            if (keep !== 'struct' && structVisible) toggleStruct(false);
-            if (keep !== 'opts') {
-                var om = document.getElementById('optsMenu');
-                if (om) om.classList.remove('show');
-            }
-            if (keep !== 'bg') {
-                var cp = document.getElementById('colorPicker');
-                if (cp) cp.classList.remove('show');
-            }
-        }
-        function toggleMetaPanel(forceOpen) {
-            metaPinned = typeof forceOpen === 'boolean' ? forceOpen : !metaPinned;
-            btnMeta.classList.toggle('pinned', metaPinned);
-            if (metaPinned) {
-                closeTopPopups('meta');
-                updateMetaPanel();
-                setPerfVisible(true);
-            } else {
-                setPerfVisible(false);
-            }
-        }
-        btnMeta.addEventListener('click', function(e) {
-            e.stopPropagation();
-            toggleMetaPanel();
+        var panels = MotionUI.bindPanels({
+            pinned: () => metaPinned, pin: open => { metaPinned = open; },
+            structureOpen: () => structVisible, toggleStruct, render: updateMetaPanel, visible: setPerfVisible
         });
-        btnMeta.addEventListener('mouseenter', function() {
-            if (!metaPinned && !structVisible) {
-                updateMetaPanel();
-                setPerfVisible(true);
-            }
-        });
-        btnMeta.addEventListener('mouseleave', function() {
-            if (!metaPinned) {
-                setPerfVisible(false);
-            }
-        });
+        function closeTopPopups(keep) { panels.close(keep); }
+        function toggleMetaPanel(force) { panels.toggle(force); }
 
         // --- Background ---
-        var BG_MODES = ['default', 'checker', 'white', 'black'];
-        var bgIndex = parseInt(localStorage.getItem('svga-bg-index') || '0');
-        var customBgColor = localStorage.getItem('svga-bg-custom') || '#202020';
-
-        function applyBg() {
-            var mode = BG_MODES[bgIndex];
-            bgLayer.className = mode;
-            if (mode === 'checker') {
-                var bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
-                if (bg === '#202020' || bg === '#1a1a1a') bgLayer.classList.add('dark');
-            }
-            bgLayer.style.background = (mode === 'default' || mode === 'checker') ? '' : mode;
-            customColor.value = customBgColor;
-            localStorage.setItem('svga-bg-index', bgIndex);
-        }
-
-        function cycleBg() { bgIndex = (bgIndex + 1) % BG_MODES.length; applyBg(); }
-
-        document.querySelectorAll('.swatch').forEach(function(el) {
-            el.addEventListener('click', function() {
-                bgIndex = BG_MODES.indexOf(el.dataset.bg);
-                applyBg(); colorPicker.classList.remove('show');
-            });
-        });
-
-        customColor.addEventListener('input', function() {
-            customBgColor = customColor.value;
-            bgLayer.className = ''; bgLayer.style.background = customBgColor;
-            localStorage.setItem('svga-bg-custom', customBgColor);
-            bgIndex = -1; localStorage.setItem('svga-bg-index', '-1');
-        });
-
-        // Short click cycles background; long press (450ms) or right-click opens the palette.
-        var BG_LONG_PRESS_MS = 450;
-        var bgPressTimer = null, bgPressDown = false, bgLongPressed = false;
-
-        function setBgMenu(open) {
-            var willShow = typeof open === 'boolean' ? open : !colorPicker.classList.contains('show');
-            if (willShow) closeTopPopups('bg');
-            colorPicker.classList.toggle('show', willShow);
-        }
-
-        function clearBgPress() {
-            if (bgPressTimer) { clearTimeout(bgPressTimer); bgPressTimer = null; }
-            bgPressDown = false;
-        }
-
-        btnBg.addEventListener('pointerdown', function(e) {
-            if (e.button !== 0 || colorPicker.classList.contains('show')) return;
-            if (bgPressTimer) clearTimeout(bgPressTimer);
-            bgPressDown = true;
-            bgLongPressed = false;
-            bgPressTimer = setTimeout(function() {
-                bgPressTimer = null;
-                if (!bgPressDown) return;
-                bgLongPressed = true;
-                setBgMenu(true);
-            }, BG_LONG_PRESS_MS);
-        });
-        btnBg.addEventListener('pointerup', clearBgPress);
-        btnBg.addEventListener('pointercancel', clearBgPress);
-        btnBg.addEventListener('pointerleave', function() { if (!bgLongPressed) clearBgPress(); });
-        btnBg.addEventListener('click', function(e) {
-            e.stopPropagation();
-            var wasLong = bgLongPressed;
-            clearBgPress();
-            bgLongPressed = false;
-            if (wasLong) return;
-            if (colorPicker.classList.contains('show')) { setBgMenu(false); return; }
-            cycleBg();
-        });
-        btnBg.addEventListener('contextmenu', function(e) {
-            e.preventDefault();
-            setBgMenu();
-        });
+        MotionUI.bindStoredPalette('svga', () => closeTopPopups('bg'));
         document.addEventListener('click', function(e) {
-            if (!colorPicker.contains(e.target) && e.target !== btnBg && !btnBg.contains(e.target))
-                colorPicker.classList.remove('show');
-            if (optsMenu && !optsMenu.contains(e.target) && e.target !== btnOpts && !btnOpts.contains(e.target))
+            if (optsMenu && !optsMenu.contains(e.target) && !btnOpts.contains(e.target))
                 optsMenu.classList.remove('show');
         });
 
-        if (bgIndex < 0) { bgLayer.className = ''; bgLayer.style.background = customBgColor; }
-        else applyBg();
-
         // --- Auto-hide ---
-        function showControls() {
-            controls.classList.remove('hidden');
-            topBar.classList.remove('hidden');
-            resetHideTimer();
-        }
-        function hideControls() {
-            if (isDragging || perfDrag.active || perfResize.mode || structResize.active || metaPinned || structVisible) return;
-            controls.classList.add('hidden');
-            topBar.classList.add('hidden');
-            volumeLayer.classList.remove('show');
-            colorPicker.classList.remove('show');
-            if (optsMenu) optsMenu.classList.remove('show');
-        }
-        function resetHideTimer() {
-            if (hideTimer) clearTimeout(hideTimer);
-            hideTimer = setTimeout(hideControls, 1500);
-        }
-        document.addEventListener('mousemove', showControls);
-        document.addEventListener('mousedown', showControls);
+        var showControls = MotionUI.bindControls(() => isDragging || perfDrag.active || perfResize.mode || structResize.active || metaPinned || structVisible);
 
         // --- Time format ---
-        function fmt(frames, fps) {
-            var totalSec = frames / fps;
-            var m = Math.floor(totalSec / 60);
-            var s = Math.floor(totalSec % 60);
-            return String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
-        }
+        function fmt(frames, fps) { return MotionUI.formatTime(frames / fps); }
 
         function log(msg) {
             console.log('[SVGA] ' + msg);
@@ -1090,97 +496,19 @@
         }
 
         // --- Volume ---
-        var ICON_VOL3 = '\uE767', ICON_VOL2 = '\uE994', ICON_VOL1 = '\uE993', ICON_VOL0 = '\uE74F';
 
-        function updateVolumeIcon() {
-            var v = isMuted ? 0 : volume;
-            if (v < 0.01) volumeIcon.textContent = ICON_VOL0;
-            else if (v < 0.34) volumeIcon.textContent = ICON_VOL1;
-            else if (v < 0.67) volumeIcon.textContent = ICON_VOL2;
-            else volumeIcon.textContent = ICON_VOL3;
-        }
+        function updateVolumeIcon() { MotionUI.volumeIcon(volume, isMuted); }
 
-        btnMute.addEventListener('click', function() { isMuted = !isMuted; updateVolumeIcon(); });
-        volumeSlider.addEventListener('input', function() { volume = volumeSlider.value / 100; isMuted = false; updateVolumeIcon(); });
-
-        var zoomHideTimer = null;
-        function showZoomInfo() {
-            if (!zoomInfoEl) return;
-            zoomInfoEl.textContent = Math.round(zoomLevel * 100) + '%';
-            zoomInfoEl.style.opacity = '0.9';
-            if (zoomHideTimer) clearTimeout(zoomHideTimer);
-            zoomHideTimer = setTimeout(function() { zoomInfoEl.style.opacity = '0'; }, 600);
-        }
-
-        document.addEventListener('wheel', function(e) {
-            if (e.ctrlKey) {
-                e.preventDefault();
-                var delta = e.deltaY > 0 ? -0.1 : 0.1;
-                zoomLevel = Math.max(0.1, Math.min(5.0, zoomLevel + delta));
-                applyTransform();
-                showZoomInfo();
-                showControls();
-            } else {
-                if (e.deltaY < 0) volume = Math.min(1, volume + 0.04);
-                else volume = Math.max(0, volume - 0.04);
-                isMuted = false; updateVolumeIcon(); showControls();
-                volumeLayer.classList.add('show');
-                clearTimeout(hideTimer);
-                hideTimer = setTimeout(function() { volumeLayer.classList.remove('show'); }, 1500);
-            }
-        }, { passive: false });
-
-        // --- Canvas fit to container ---
         function fitCanvasToContainer() {
             if (!svgaMeta || !svgaMeta.width) return;
             log('Canvas resolution: ' + canvas.width + 'x' + canvas.height);
         }
-        
-        var baseScale = 1;
-        var zoomLevel = 1.0;
-        var panX = 0, panY = 0;
-        var isPanning = false;
-        var panStartX = 0, panStartY = 0;
-        var canvasWrap = document.getElementById('canvasWrap');
-        
-        function applyTransform() {
-            canvas.style.transform = 'translate(' + panX + 'px, ' + panY + 'px) scale(' + zoomLevel + ')';
-        }
-        
-        function resetView() {
-            zoomLevel = 1.0;
-            panX = 0;
-            panY = 0;
-            canvas.style.transform = '';
-            showZoomInfo();
-        }
-
-        // Pan: left-click drag on canvas
-        canvas.addEventListener('mousedown', function(e) {
-            if (e.button === 0) {
-                isPanning = true;
-                panStartX = e.clientX - panX;
-                panStartY = e.clientY - panY;
-                canvas.style.cursor = 'grabbing';
-                e.preventDefault();
-            }
+        MotionUI.bindAudio({
+            read: () => ({volume, muted:isMuted}),
+            write: (v,m) => { volume=v; isMuted=m; volumeSlider.value = Math.round(v * 100); updateVolumeIcon(); },
+            zoom: MotionUI.bindViewport({surface: canvas}),
+            show: () => showControls(), muteAtZero: false
         });
-        document.addEventListener('mousemove', function(e) {
-            if (isPanning) {
-                panX = e.clientX - panStartX;
-                panY = e.clientY - panStartY;
-                applyTransform();
-            }
-        });
-        document.addEventListener('mouseup', function() {
-            if (isPanning) {
-                isPanning = false;
-                canvas.style.cursor = '';
-            }
-        });
-
-        // Double-click to reset
-        canvas.addEventListener('dblclick', resetView);
 
         // Resize handler
         window.addEventListener('resize', function() {
@@ -1242,19 +570,6 @@
             perfProfiler.draw();
         }
 
-        if (perfHeader) {
-            perfHeader.addEventListener('dblclick', function(e) {
-                e.stopPropagation();
-                perfOverlay.style.left = 'auto';
-                perfOverlay.style.top = 'auto';
-                perfOverlay.style.right = '10px';
-                perfOverlay.style.bottom = '42px';
-                perfOverlay.style.width = '280px';
-                perfOverlay.style.height = '';
-                clampPerfOverlay();
-                drawPerfChart();
-            });
-        }
         if (btnCopyPerf) {
             btnCopyPerf.addEventListener('mousedown', function(e) { e.stopPropagation(); });
             btnCopyPerf.addEventListener('click', function(e) {
@@ -1371,17 +686,14 @@
             }
         });
 
-        document.addEventListener('keydown', function(e) {
-            if (e.ctrlKey && e.key === 'c') {
-                e.preventDefault();
+        function copyCurrentFrame() {
                 var base64 = captureAsBase64();
                 if (!base64) return;
                 if (window.chrome && window.chrome.webview) {
                     window.chrome.webview.postMessage({type: 'copyImage', data: base64});
                     showToast(T('TOAST_Copied'));
                 }
-            }
-        });
+        }
 
         // --- Image dimension helper ---
         function getImageDimensions(data) {
@@ -1465,7 +777,7 @@
                                 var imgData = videoItem.images[key];
                                 var imgSize = 0;
                                 var base64Data = null;
-                                
+
                                 // Handle both formats: 1.x (base64 string) and 2.x (Uint8Array)
                                 if (typeof imgData === 'string') {
                                     // 1.x: base64 string
@@ -1483,7 +795,7 @@
                                     base64Data = btoa(String.fromCharCode.apply(null, imgData));
                                 }
                                 memorySize += imgSize;
-                                
+
                                 // Get image dimensions
                                 var dimensions = base64Data ? await getImageDimensions(base64Data) : {width: 0, height: 0};
                                 imageDetails.push({
@@ -1545,7 +857,7 @@
                     player.setVideoItem(videoItem);
                     player.loops = 0; // infinite loop
                     player.clearsAfterStop = false;
-                    
+
                     // Use SVGAPlayer-Web built-in scaling
                     if (typeof player.setContentMode === 'function') {
                         player.setContentMode('AspectFit');
@@ -1555,16 +867,14 @@
                         player.setClipsToBounds(true);
                         log('setClipsToBounds: true');
                     }
-                    
+
                     log('Player configured, starting animation...');
 
                     // Progress & real-time perf tracking
                     function updateFrameUI(frame) {
                         currentFrame = frame;
                         var p = totalFrames > 0 ? frame / totalFrames : 0;
-                        var pct = (p * 100).toFixed(2) + '%';
-                        progressFill.style.width = 'calc(' + pct + ' - 10px)';
-                        progressThumb.style.left = 'calc(' + pct + ')';
+                        MotionUI.setProgress(p);
                         timeEl.textContent = fmt(frame, fps) + ' / ' + fmt(totalFrames, fps) + '  ' + frame + '/' + totalFrames;
                     }
 
@@ -1592,7 +902,7 @@
                         player.onFinished(function() {
                             if (!isLooping) {
                                 isPlaying = false;
-                                btnPlay.querySelector('.icon').textContent = ICON_PLAY;
+                                MotionUI.setPlaying(false);
                             }
                         });
                     }
@@ -1600,7 +910,7 @@
                     // Start playing
                     player.startAnimation();
                     isPlaying = true;
-                    btnPlay.querySelector('.icon').textContent = '\uE769'; // Pause icon
+                    MotionUI.setPlaying(true); // Pause icon
                     statusEl.style.display = 'none';
                     log('Playing SVGA (' + svgaMeta.version + ')');
 
@@ -1620,48 +930,29 @@
             }
         }
 
-        // --- Progress interaction ---
-        function getProgressFromEvent(e) {
-            var rect = progressWrap.getBoundingClientRect();
-            return Math.max(0, Math.min(1, (e.clientX - rect.left - 10) / (rect.width - 20)));
-        }
-
-        progressWrap.addEventListener('mousedown', function(e) {
-            isDragging = true; progressWrap.classList.add('dragging');
-            var p = getProgressFromEvent(e);
-            var frame = Math.round(p * totalFrames);
-            if (player) player.stepToFrame(frame, false);
+        MotionUI.bindTimeline({
+            drag: active => { isDragging = active; },
+            seek: p => { if (player && totalFrames) player.stepToFrame(Math.min(totalFrames-1, Math.round(p * totalFrames)), false); }
         });
-        document.addEventListener('mousemove', function(e) {
-            if (isDragging) {
-                var p = getProgressFromEvent(e);
-                var frame = Math.round(p * totalFrames);
-                if (player) player.stepToFrame(frame, false);
-            }
-        });
-        document.addEventListener('mouseup', function() { isDragging = false; progressWrap.classList.remove('dragging'); });
 
         // --- Buttons ---
-        var ICON_PLAY = '\uE768', ICON_PAUSE = '\uE769';
-        var ICON_LOOP_OFF = '\uE8D8', ICON_LOOP_ON = '\uE777';
 
         btnPlay.addEventListener('click', function() {
             if (!player) return;
             if (isPlaying) {
                 player.pauseAnimation();
                 isPlaying = false;
-                btnPlay.querySelector('.icon').textContent = ICON_PLAY;
+                MotionUI.setPlaying(false);
             } else {
                 player.startAnimation();
                 isPlaying = true;
-                btnPlay.querySelector('.icon').textContent = ICON_PAUSE;
+                MotionUI.setPlaying(true);
             }
         });
 
         btnLoop.addEventListener('click', function() {
             isLooping = !isLooping;
-            btnLoop.classList.toggle('active', isLooping);
-            btnLoop.querySelector('.icon').textContent = isLooping ? ICON_LOOP_ON : ICON_LOOP_OFF;
+            MotionUI.setLoop(isLooping);
             if (player) player.loops = isLooping ? 0 : 1;
         });
 
@@ -1671,20 +962,17 @@
             if (isPlaying) {
                 player.pauseAnimation();
                 isPlaying = false;
-                btnPlay.querySelector('.icon').textContent = ICON_PLAY;
+                MotionUI.setPlaying(false);
             }
             var nextFrame = Math.max(0, Math.min(totalFrames - 1, currentFrame + delta));
             player.stepToFrame(nextFrame, false);
             currentFrame = nextFrame;
             var p = totalFrames > 0 ? nextFrame / totalFrames : 0;
-            var pct = (p * 100).toFixed(2) + '%';
-            progressFill.style.width = 'calc(' + pct + ' - 10px)';
-            progressThumb.style.left = 'calc(' + pct + ')';
+            MotionUI.setProgress(p);
             timeEl.textContent = fmt(nextFrame, fps) + ' / ' + fmt(totalFrames, fps) + '  ' + nextFrame + '/' + totalFrames;
             if (perfVisible) perfFrameLabel.textContent = nextFrame + ' / ' + totalFrames;
         }
-        if (btnPrevFrame) btnPrevFrame.addEventListener('click', function() { stepFrame(-1); });
-        if (btnNextFrame) btnNextFrame.addEventListener('click', function() { stepFrame(1); });
+    MotionUI.bindFrames(stepFrame);
 
         // --- File Structure (Single Panel, Sortable, Double-Click Inline Edit) ---
         var structSort = { key: null, dir: 0 };
@@ -1697,34 +985,10 @@
             if (btnStruct) btnStruct.classList.toggle('pinned', structVisible);
             if (structPanel) structPanel.classList.toggle('show', structVisible);
         }
-        if (btnStruct) btnStruct.addEventListener('click', function(e) { e.stopPropagation(); toggleStruct(); });
-        if (btnStructClose) btnStructClose.addEventListener('click', function(e) { e.stopPropagation(); toggleStruct(false); });
-        if (structSearch) {
-            structSearch.addEventListener('input', function() {
-                structFilter = structSearch.value.trim().toLowerCase();
-                refreshStructureTree();
-            });
-            structSearch.addEventListener('click', function(e) { e.stopPropagation(); });
-        }
-
-        // Left-edge resize for structPanel
-        var structResize = { active: false, startX: 0, origW: 0 };
-        if (structResizeL) {
-            structResizeL.addEventListener('mousedown', function(e) {
-                if (e.button !== 0) return;
-                e.stopPropagation(); e.preventDefault();
-                structResize.active = true;
-                structResize.startX = e.clientX;
-                structResize.origW = structPanel.getBoundingClientRect().width;
-            });
-            document.addEventListener('mousemove', function(e) {
-                if (!structResize.active) return;
-                var maxW = Math.min(520, document.documentElement.clientWidth - 20);
-                var newW = Math.max(260, Math.min(maxW, structResize.origW + (structResize.startX - e.clientX)));
-                structPanel.style.width = newW + 'px';
-            });
-            document.addEventListener('mouseup', function() { structResize.active = false; });
-        }
+        var structResize = { active:false };
+        MotionUI.bindStructure({toggle:toggleStruct, resize:structResize,
+            filter: value => { structFilter = value; refreshStructureTree(); }
+        });
 
         if (btnResetDynTop) {
             btnResetDynTop.addEventListener('click', function(e) {
@@ -1736,9 +1000,7 @@
             });
         }
 
-        function escapeHtml(s) {
-            return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
-        }
+        function escapeHtml(value) { return MotionUI.escapeHtml(value); }
 
         function fmtBytes(b) {
             if (!b || b <= 0) return '-';
@@ -1935,15 +1197,7 @@
             }
         }
 
-        // --- Keyboard shortcuts ---
-        document.addEventListener('keydown', function(e) {
-            if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-            if (e.key === 'ArrowLeft') { e.preventDefault(); stepFrame(-1); showControls(); }
-            else if (e.key === 'ArrowRight') { e.preventDefault(); stepFrame(1); showControls(); }
-            else if (e.key === ' ') { e.preventDefault(); btnPlay.click(); showControls(); }
-            else if (e.key === 'l' || e.key === 'L') { e.preventDefault(); toggleMetaPanel(); showControls(); }
-            else if (e.key === 'f' || e.key === 'F') { e.preventDefault(); toggleStruct(); showControls(); }
-        });
+        MotionUI.bindShortcuts(stepFrame, btnPlay, toggleMetaPanel, toggleStruct, showControls, {copy:copyCurrentFrame});
 
         // --- Playback & Debug Options (Range / Reverse / ContentMode / FillMode) ---
         var isReverse = false;
@@ -1957,7 +1211,7 @@
                 player.startAnimation(isReverse);
             }
             isPlaying = true;
-            btnPlay.querySelector('.icon').textContent = ICON_PAUSE;
+            MotionUI.setPlaying(true);
         }
 
         if (btnOpts) {
