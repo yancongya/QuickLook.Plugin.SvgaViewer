@@ -41,7 +41,7 @@ A [QuickLook](https://github.com/QL-Win/QuickLook) plugin for previewing **SVGA*
 - **Export & clipboard**: save the current frame as PNG beside the SVGA file; copy the original SVGA file with `Ctrl+C`
 - **Native WPF shell**: monochrome loading indicator, QuickLook dark/light theme support, and Chinese/English UI
 
-## Preview
+## Screenshots
 
 These images are generated from the real WPF/WebView2 panel by `Scripts/capture-screenshots.ps1` (1000×700 CSS viewport at 2×, `rose.svga`). The demo video is a real screen recording.
 
