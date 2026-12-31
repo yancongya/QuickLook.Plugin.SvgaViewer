@@ -1,8 +1,6 @@
-const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-const motionButton = document.getElementById('motion');
 const scenes = [...document.querySelectorAll('.scene')];
 const hero = document.querySelector('.original-hero');
-let motionPaused = reduced.matches;
+let motionPaused = false;
 function syncScene(scene) {
   const root = scene.querySelector('object').contentDocument?.documentElement;
   const playing = scene.dataset.visible === 'true' && scene.dataset.paused !== 'true' && !motionPaused && !document.hidden;
@@ -19,17 +17,12 @@ for (const scene of scenes) {
 }
 function syncMotion(){
   document.body.dataset.motion=motionPaused?'paused':'playing';
-  motionButton.setAttribute('aria-pressed',String(motionPaused));
-  motionButton.setAttribute('aria-label',motionPaused?'播放页面动效':'暂停页面动效');
-  motionButton.textContent=motionPaused?'▷':'Ⅱ';
   scenes.forEach(syncScene);
   syncFlow();
   if(motionPaused||document.hidden) document.querySelectorAll('video').forEach(video=>video.pause());
   hero.contentWindow?.postMessage({type:'motion',paused:motionPaused||document.hidden},location.origin);
 }
 hero.addEventListener('load',syncMotion);
-motionButton.addEventListener('click',()=>{motionPaused=!motionPaused;syncMotion()});
-reduced.addEventListener('change',()=>{motionPaused=reduced.matches;syncMotion()});
 document.addEventListener('visibilitychange',syncMotion);
 syncMotion();
 
@@ -43,7 +36,6 @@ const revealGroups = [
   ]),
   ['#demo .demo-copy', '#demo .demo-media'],
   ['#docs .docs-copy', '#docs .docs-panel'],
-  ['#install .install-steps', '#install .install-copy'],
   ['#dev .story-heading', '#dev .developer-workspace'],
   ['#download h2', '#download p', '#download .download-buttons', '#download .download-note'],
   ['.svgae-footer .wrap:first-child', '.svgae-footer .footer-fine']
@@ -150,7 +142,7 @@ const storyObserver=new IntersectionObserver(entries=>{
 document.querySelectorAll('.workflow-graphic,.story-motion').forEach(graphic=>storyObserver.observe(graphic));
 
 const sectionLinks=[...document.querySelectorAll('.desktop-nav a[href^="#"]')];
-const sectionGroups=[['top','top'],['why','why'],['features','features'],['demo','features'],['docs','docs'],['install','install'],['dev','dev'],['download','install']];
+const sectionGroups=[['top','top'],['why','why'],['features','features'],['demo','features'],['docs','docs'],['about','about'],['faq','about'],['download','download'],['dev','dev']];
 function activateNavigation(id){
  sectionLinks.forEach(link=>{
   const active=link.hash==='#'+id;link.classList.toggle('active',active);

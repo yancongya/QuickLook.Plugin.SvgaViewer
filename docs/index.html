@@ -9,14 +9,15 @@
 <link rel="stylesheet" href="./page.css?v=20261230-2"><link rel="stylesheet" href="./svga.css?v=22">
 <link rel="stylesheet" href="./hero-brand.css?v=20261101">
 <link rel="stylesheet" href="./preview-ux.css">
+<link rel="stylesheet" href="unified-lower.css?v=20261231-2">
 </head>
 <body>
 <a class="skip-link" href="#content">跳到主要内容</a>
 <div class="fixedHeaderContainer">
   <header class="site-header">
     <a class="site-brand" href="#top" aria-label="SvgaViewer 首页"><img src="./assets/svga-logo.png" width="133" height="48" alt="SVGA"><span>SVGA Viewer<small>for QuickLook</small></span></a>
-    <nav class="desktop-nav" aria-label="主导航"><a class="active" href="#top" data-en="Home">首页</a><a href="#why" data-en="Why">缘起</a><a href="#features" data-en="Features">功能</a><a href="#docs" data-en="Use">使用</a><a href="#install" data-en="Install">安装</a><a href="./develop.html" data-en="Develop">开发</a></nav>
-    <div class="header-actions"><button id="language" aria-label="Switch to English" type="button">CN</button><button id="motion" aria-pressed="false" type="button" aria-label="暂停页面动效">Ⅱ</button><a class="github-link" href="https://github.com/yancongya/QuickLook.Plugin.SvgaViewer" target="_blank" rel="noopener">GitHub</a><a class="header-cta" href="#download" data-en="Download plugin">下载插件</a><button id="menu" aria-label="展开导航" aria-expanded="false" type="button"><span></span><span></span></button></div>
+    <nav class="desktop-nav" aria-label="主导航"><a class="active" href="#top" data-en="Home">首页</a><a href="#why" data-en="Why">缘起</a><a href="#features" data-en="Features">功能</a><a href="#docs" data-en="Use">使用</a><a href="#about" data-en="About">关于</a><a href="./develop.html" data-en="Develop">开发</a></nav>
+    <div class="header-actions"><button id="language" aria-label="Switch to English" type="button">CN</button><a class="github-link" href="https://github.com/yancongya/QuickLook.Plugin.SvgaViewer" target="_blank" rel="noopener">GitHub</a><a class="header-cta" href="#download" data-en="Download plugin">下载插件</a><button id="menu" aria-label="展开导航" aria-expanded="false" type="button"><span></span><span></span></button></div>
   </header>
 </div>
 <div class="navPusher" id="content"><main>
@@ -41,7 +42,7 @@
     <div class="chapter" id="preview">
       <span class="feature-label" data-en="FEATURE">功能</span>
       <div class="wrap">
-        <div class="detail"><img class="num" src="./assets/reference/pag.qq.com/img/new_official_website/number_1.png" alt="01"><h2 class="title" data-en="Press Space. Preview instantly.">空格一按，即刻预览</h2><p class="text" data-en="No separate player to launch. Select a SVGA file in File Explorer and press Space. SvgaViewer joins QuickLook's preview flow and plays your animation on a loop.">不用先打开专门的播放器。在资源管理器中选中 SVGA 文件，按下空格，SvgaViewer 就会接入 QuickLook 预览流程，自动循环播放动画。</p><div class="btn-bar"><a class="btn" href="#install"><img src="./assets/reference/pag.qq.com/img/new_official_website/more-b.png" alt=""><span data-en="How to install">了解如何安装</span></a></div></div>
+        <div class="detail"><img class="num" src="./assets/reference/pag.qq.com/img/new_official_website/number_1.png" alt="01"><h2 class="title" data-en="Press Space. Preview instantly.">空格一按，即刻预览</h2><p class="text" data-en="No separate player to launch. Select a SVGA file in File Explorer and press Space. SvgaViewer joins QuickLook's preview flow and plays your animation on a loop.">不用先打开专门的播放器。在资源管理器中选中 SVGA 文件，按下空格，SvgaViewer 就会接入 QuickLook 预览流程，自动循环播放动画。</p><div class="btn-bar"><a class="btn" href="#docs"><img src="./assets/reference/pag.qq.com/img/new_official_website/more-b.png" alt=""><span data-en="How to install">了解如何安装</span></a></div></div>
         <figure class="scene"><object type="image/svg+xml" data="./assets/illustrations/01-space-preview.svg?v=12" aria-label="选中文件后按空格，打开动画预览示意">选中文件并在 QuickLook 中打开预览的界面示意。</object><figcaption><span data-en="Feature demonstration · UI illustration">功能演示 · 界面示意</span><span class="scene-actions"><button type="button" data-action="pause" aria-label="暂停空格预览演示">Ⅱ</button><button type="button" data-action="replay" aria-label="重播空格预览演示">↻</button></span></figcaption></figure>
       </div><img class="arrow" src="./assets/reference/pag.qq.com/img/new_official_website/arrow.png" alt="">
     </div>
@@ -79,38 +80,92 @@
 <section class="product-demo" id="demo"><div class="story-wrap"><div class="demo-copy"><span class="section-eyebrow" data-en="IN ACTION">实际操作演示</span><h2 data-en="See SvgaViewer in Action">看 SvgaViewer 如何工作</h2><p data-en="Select a .svga file in File Explorer and press Space. Play, inspect, and export in the same preview window.">在资源管理器里选中 .svga 文件，按空格唤起预览。播放、检查与导出，都在同一个预览窗口。</p><span class="demo-note">Windows · QuickLook + SvgaViewer</span><button class="demo-play" type="button"><span aria-hidden="true">▷</span><span data-en="Play demonstration">播放演示</span></button></div><div class="demo-media"><video src="./assets/showcase.mp4" controls muted loop playsinline preload="metadata" aria-label="SvgaViewer 实际操作演示"></video><span class="demo-caption" data-en="Original project recording · 30 seconds">SvgaViewer 演示视频</span></div></div></section>
 <section class="documentation" id="docs"><div class="story-wrap"><div class="docs-copy"><span class="section-eyebrow" data-en="DOCUMENTATION">使用文档</span><h2 data-en="From installation to everyday use.">从安装到使用，<br>随时查阅。</h2><p data-en="Find installation steps, preview shortcuts, and development notes without leaving the page.">安装方式、预览快捷操作与开发说明，按需要随时查找。</p><a class="docs-source" href="https://github.com/yancongya/QuickLook.Plugin.SvgaViewer#readme" target="_blank" rel="noopener" data-en="Read the full documentation ↗">查看完整文档 ↗</a>
 <svg class="story-motion docs-illustration" viewBox="0 0 354 170" role="img" aria-labelledby="docs-illustration-title" data-paused="true"><title id="docs-illustration-title" data-en="Find installation, controls, and development guidance in the documentation">在文档中查找安装、快捷操作与开发说明</title><rect x="10" y="14" width="332" height="143" rx="12" fill="#f7faff" stroke="#d7e3f2"/><rect x="28" y="31" width="298" height="109" rx="7" fill="#fff" stroke="#dce5f1"/><path d="M28 55h298" stroke="#e6edf7"/><circle cx="41" cy="43" r="3" fill="#7739d8"/><circle cx="52" cy="43" r="3" fill="#b8cce8"/><path d="M42 72h67M42 85h53M42 98h60M42 111h48" stroke="#c9d9ed" stroke-width="5" stroke-linecap="round"/><rect class="docs-spotlight" x="35" y="62" width="83" height="20" rx="4" fill="#7739d8" fill-opacity=".1" stroke="#7739d8"/><g class="docs-page"><rect x="139" y="70" width="161" height="8" rx="4" fill="#7739d8" fill-opacity=".75"/><rect x="139" y="88" width="151" height="5" rx="3" fill="#cbd9eb"/><rect x="139" y="101" width="136" height="5" rx="3" fill="#dfe7f2"/><rect x="139" y="114" width="109" height="5" rx="3" fill="#dfe7f2"/></g><path class="docs-pointer" d="m109 116 3 21 5-6 7 10 5-3-7-10 8-1z" fill="#fff" stroke="#7739d8" stroke-width="1.5"/></svg><small class="illustration-caption" data-en="Choose a topic → find the answer">选择主题 → 查到答案</small></div>
-<div class="docs-panel"><div class="docs-tabs" role="tablist" aria-label="文档分类"><button id="doc-tab-install" role="tab" type="button" aria-controls="doc-install" aria-selected="true" tabindex="0" data-en="Installation">安装使用</button><button id="doc-tab-controls" role="tab" type="button" aria-controls="doc-controls" aria-selected="false" tabindex="-1" data-en="Controls">快捷操作</button><button id="doc-tab-source" role="tab" type="button" aria-controls="doc-source" aria-selected="false" tabindex="-1" data-en="Development">开发说明</button></div>
-<div id="doc-install" class="docs-body" role="tabpanel" aria-labelledby="doc-tab-install"><h3 data-en="Install the app, then the plugin.">先装本体，再装插件</h3><p data-en="SvgaViewer extends QuickLook on Windows. Install and run QuickLook before opening the plugin package.">SvgaViewer 为 Windows QuickLook 增加 SVGA 支持。请先安装、启动 QuickLook，再打开插件安装包。</p><ol><li data-en="Install QuickLook 4.x and keep it running.">安装 QuickLook 4.x，并保持运行。</li><li data-en="Download the .qlplugin package from SvgaViewer Releases.">从 SvgaViewer Releases 下载 .qlplugin。</li><li data-en="Select the package, press Space, and click Install.">选中安装包，按空格，点击安装。</li><li data-en="Restart QuickLook, select a .svga file, and press Space.">重启 QuickLook，选中 .svga 文件后按空格。</li></ol><a href="#install" data-en="View download links and requirements →">查看下载入口与运行环境 →</a></div>
+<div class="docs-panel"><div class="docs-tabs" role="tablist" aria-label="文档分类">
+<button id="doc-tab-install" role="tab" type="button" aria-controls="doc-install" aria-selected="true" tabindex="0" data-en="Installation">安装使用</button>
+<button id="doc-tab-files" role="tab" type="button" aria-controls="doc-files" aria-selected="false" tabindex="-1" data-en="Files">文件准备</button>
+<button id="doc-tab-controls" role="tab" type="button" aria-controls="doc-controls" aria-selected="false" tabindex="-1" data-en="Controls">快捷操作</button>
+<button id="doc-tab-source" role="tab" type="button" aria-controls="doc-source" aria-selected="false" tabindex="-1" data-en="Development">开发说明</button>
+</div>
+<div id="doc-install" class="docs-body" role="tabpanel" aria-labelledby="doc-tab-install"><h3 data-en="Install QuickLook, then SvgaViewer.">先装 QuickLook，再装 SvgaViewer</h3><p data-en="Install QuickLook 4.x and keep it running; get the .qlplugin from SvgaViewer Releases, select it and press Space; restart QuickLook, select a .svga file and press Space.">安装 QuickLook 4.x 并保持运行；从 SvgaViewer Releases 获取 .qlplugin，选中后按空格安装；重启 QuickLook，选中 .svga 文件按空格预览。</p><div class="docs-start-links"><a href="https://github.com/QL-Win/QuickLook/releases" target="_blank" rel="noopener" data-en="Download QuickLook ↗">下载 QuickLook 本体 ↗</a><a href="https://github.com/yancongya/QuickLook.Plugin.SvgaViewer/releases/latest/download/QuickLook.Plugin.SvgaViewer.qlplugin" data-en="Download latest .qlplugin ↓">下载最新 .qlplugin ↓</a></div><p class="docs-requirements" data-en="Requires Windows 10 / 11, QuickLook 4.x and WebView2 Runtime.">运行环境：Windows 10 / 11、QuickLook 4.x、WebView2 Runtime。</p></div>
+<div id="doc-files" class="docs-body" role="tabpanel" aria-labelledby="doc-tab-files" hidden><h3 data-en="Prepare SVGA files">准备 SVGA 文件</h3><p data-en="SVGA is a single .svga file: 1.x uses a ZIP container and 2.x uses zlib data. Keep the original file as-is; no manual unpacking is needed.">SVGA 是单个 .svga 文件：1.x 为 ZIP 容器，2.x 为 zlib 压缩数据；保留原文件即可，无需手动解包。</p></div>
 <div id="doc-controls" class="docs-body" role="tabpanel" aria-labelledby="doc-tab-controls" hidden><h3 data-en="Inspect the animation at your own pace.">检查动画，操作恰好够用</h3><dl><div><dt>Space</dt><dd data-en="Open or close QuickLook preview">打开或关闭 QuickLook 预览</dd></div><div><dt>Ctrl + <span data-en="wheel">滚轮</span></dt><dd data-en="Zoom the canvas">缩放画布</dd></div><div><dt data-en="Hold & drag">长按拖动</dt><dd data-en="Pan the canvas">平移画布，检查局部细节</dd></div><div><dt data-en="Double-click">背景按钮</dt><dd data-en="Switch preview background">切换预览背景</dd></div></dl><p data-en="Use the player controls to seek, inspect file information, switch backgrounds, and export a PNG frame.">通过播放器工具栏定位画面、查看文件信息、切换背景，或将当前帧保存为 PNG。</p></div>
 <div id="doc-source" class="docs-body" role="tabpanel" aria-labelledby="doc-tab-source" hidden><h3 data-en="Understand the plugin before extending it.">从源码理解，再继续扩展</h3><p data-en="The .NET / WPF host embeds the WebView2 player. Resources/Web contains the player UI, SVGAPlayer-Web, and JSZip resources.">.NET / WPF 宿主嵌入 WebView2 播放器。Resources/Web 存放播放器界面、SVGAPlayer-Web 与 JSZip 资源。</p><pre><code>Plugin.cs
 SvgaViewerPanel.xaml.cs
 Resources/Web/
-Samples/ · Scripts/</code></pre><a href="./develop.html" data-en="View build and packaging instructions →">查看构建与打包说明 →</a></div></div></div></section>  <section class="ql-what" id="quicklook"><div class="wrap">
-  <div class="ql-what-head"><span class="ql-what-badge"><img src="./assets/quicklook-icon.png" width="18" height="18" alt="">QuickLook</span><h2 data-en="What QuickLook does">QuickLook 是做什么的</h2><span class="ql-what-tag" data-en="Free · open source · Windows">免费 · 开源 · Windows</span></div>
-  <p class="ql-what-lead" data-en="QuickLook brings the macOS press-Space preview to Windows: select a file in File Explorer, tap Space, and read what is inside without launching any app. Tap Space again to close it.">QuickLook 把 macOS 的「按空格预览」带到了 Windows：在资源管理器里选中文件、按一下空格，不用打开任何软件就能看到里面的内容；再按一下空格就关闭。</p>
-  <ul class="ql-what-cells">
-    <li><b data-en="Space to preview">空格即预览</b><span data-en="Open and close with Space, arrow keys jump to the next file, no waiting for an app to start.">按空格开关，方向键切换上一个/下一个文件，不用等软件启动。</span></li>
-    <li><b data-en="50+ formats built in">本体自带 50+ 格式</b><span data-en="Images, PDF, text and code, video, audio and archives work out of the box.">图片、PDF、文本与代码、视频、音频、压缩包等常见格式开箱即用。</span></li>
-    <li><b data-en="Plugins add formats">插件继续扩展格式</b><span data-en="Each plugin teaches QuickLook one more format — SvgaViewer adds .svga animation, just as PagViewer adds .pag.">每装一个插件，QuickLook 就多认一种格式 —— SvgaViewer 负责 .svga 动画，PAG 则由 PagViewer 负责。</span></li>
-  </ul>
-  <div class="ql-what-links"><a href="https://quicklookapp.vercel.app/" target="_blank" rel="noopener" data-en="QuickLook website ↗">QuickLook 官网 ↗</a><a href="https://github.com/QL-Win/QuickLook" target="_blank" rel="noopener" data-en="Source repository ↗">源码仓库 ↗</a><a href="https://github.com/QL-Win/QuickLook/releases" target="_blank" rel="noopener" data-en="Download the app ↗">下载主程序 ↗</a><a href="https://github.com/QL-Win/QuickLook/wiki/Available-Plugins" target="_blank" rel="noopener" data-en="All plugin formats ↗">插件可扩展格式一览 ↗</a></div>
-</div></section>
-<section class="installation" id="install"><div class="wrap"><div class="install-copy">
-    <span class="section-eyebrow" data-en="INSTALLATION">安装与开始使用</span><h2 data-en="Install QuickLook first. Then add SvgaViewer.">先装 QuickLook 本体，<br>再装 SvgaViewer 插件。</h2><p class="install-lead" data-en="SvgaViewer is a plugin, not a standalone application. Start by installing and running QuickLook on Windows.">SvgaViewer 是插件，需要 QuickLook 本体提供空格预览窗口。第一次使用，请先安装并运行 QuickLook。</p>
-    <svg class="story-motion install-illustration" viewBox="0 0 354 172" role="img" aria-labelledby="install-illustration-title" data-paused="true"><title id="install-illustration-title" data-en="Install QuickLook first, then add the SvgaViewer plugin">先安装 QuickLook，再安装 SvgaViewer 插件</title><defs><linearGradient id="install-blue" x2="1" y2="1"><stop stop-color="#8cbbfa"/><stop offset="1" stop-color="#7739d8"/></linearGradient></defs><rect x="8" y="16" width="160" height="118" rx="10" fill="#fff" stroke="#cfdded"/><path d="M8 37h160" stroke="#e3ebf5"/><circle cx="21" cy="27" r="3" fill="#7739d8"/><text x="27" y="29" font-size="9" fill="#637d9d">QuickLook</text><rect x="28" y="55" width="120" height="60" rx="5" fill="#f2f7ff"/><circle cx="88" cy="84" r="22" fill="url(#install-blue)"/><path d="m78 84 8 8 15-18" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path class="install-flow" d="M178 84h35m-8-7 9 7-9 7" fill="none" stroke="#7739d8" stroke-width="2"/><g class="install-plugin"><rect x="226" y="30" width="96" height="113" rx="10" fill="#fff" stroke="#a8c5ea"/><path d="M292 30v25h30" fill="#eaf2ff" stroke="#a8c5ea"/><image href="./assets/svga-logo.png" x="256" y="64" width="36" height="36"/><rect x="248" y="113" width="52" height="18" rx="4" fill="#7739d8"/><text x="274" y="125" font-size="9" text-anchor="middle" fill="#fff">.qlplugin</text></g></svg><small class="illustration-caption" data-en="QuickLook app → SvgaViewer plugin">QuickLook 本体 → SvgaViewer 插件</small>
-    </div><ol class="install-steps">
-      <li><span class="step-number">1</span><div><h3 data-en="Install QuickLook">安装 QuickLook 本体</h3><p data-en="Download QuickLook for Windows and keep it running in the system tray.">下载 Windows 版 QuickLook，安装并启动，确认它正在系统托盘运行。</p><a href="https://github.com/QL-Win/QuickLook/releases" target="_blank" rel="noopener" data-en="Download QuickLook ↗">下载 QuickLook 本体 ↗</a></div></li>
-      <li><span class="step-number">2</span><div><h3 data-en="Download SvgaViewer">下载 SvgaViewer 插件</h3><p data-en="Get the .qlplugin file from SvgaViewer Releases. The source ZIP is not the plugin installer.">从 SvgaViewer Releases 获取 .qlplugin 文件；源码 ZIP 不是插件安装包。</p><a href="https://github.com/yancongya/QuickLook.Plugin.SvgaViewer/releases/latest/download/QuickLook.Plugin.SvgaViewer.qlplugin" data-en="Download the latest .qlplugin ↓">下载最新版 .qlplugin ↓</a></div></li>
-      <li><span class="step-number">3</span><div><h3 data-en="Press Space to install">选中安装包，按空格安装</h3><p data-en="With QuickLook running, select the .qlplugin file, press Space, and confirm Install in its window.">保持 QuickLook 运行，在资源管理器中选中 .qlplugin，按空格，在弹出的窗口中点击安装。</p><span class="install-key"><kbd>Space</kbd><span data-en=" → Install"> → 安装</span></span></div></li>
-      <li><span class="step-number">4</span><div><h3 data-en="Restart and preview">重启 QuickLook，开始预览</h3><p data-en="Restart QuickLook after installation. Select a .svga file and press Space to preview.">安装完成后重启 QuickLook。选中任意 .svga 文件，再按空格即可预览动画。</p><a href="#preview" data-en="Explore the preview workflow ↑">回看预览方式 ↑</a></div></li>
-    </ol><div class="requirements-strip"><b data-en="Before you start">运行环境</b><span>Windows 10 / 11</span><span>QuickLook 4.x</span><a href="https://developer.microsoft.com/microsoft-edge/webview2/" target="_blank" rel="noopener">WebView2 Runtime ↗</a></div>
-  </div></section>
+Samples/ · Scripts/</code></pre><a href="./develop.html" data-en="View build and packaging instructions →">查看构建与打包说明 →</a></div>
+</div></div></section>  <section class="ql-what about-flow" id="about">
+<div class="wrap">
+<div id="quicklook">
+<div class="ql-what-head"><span class="ql-what-badge"><img alt="" height="18" src="assets/quicklook-icon.png" width="18"/>QuickLook</span><h2 data-en="What QuickLook does">QuickLook 是做什么的</h2><span class="ql-what-tag" data-en="Free · open source · Windows">免费 · 开源 · Windows</span></div>
+<p class="ql-what-lead" data-en="QuickLook brings macOS press-Space preview to Windows: select a file in Explorer, tap Space, and see what is inside without opening an app. Tap Space again to close it.">QuickLook 把 macOS 的「按空格预览」带到了 Windows：在资源管理器里选中文件、按一下空格，不用打开任何软件就能看到里面的内容；再按一下空格就关闭。</p>
+<ul class="ql-what-cells">
+<li><b data-en="Space to preview">空格即预览</b><span data-en="Open and close with Space, use arrow keys to move between files, and avoid waiting for an app to launch.">按空格开关，方向键切换上一个/下一个文件，不用等软件启动。</span></li>
+<li><b data-en="Built-in previews">常见文件直接看</b><span data-en="Images, PDF, text and code, video, audio and archives work out of the box.">图片、PDF、文本与代码、视频、音频、压缩包等常见格式开箱即用。</span></li>
+<li><b data-en="Plugins add formats">插件继续扩展格式</b><span data-en="Plugins extend file support. SvgaViewer recognizes and plays SVGA 1.x / 2.x animations.">安装插件扩展支持的格式。SvgaViewer 识别并播放 SVGA 1.x / 2.x 动画。</span></li>
+</ul>
+<div class="ql-what-links"><a data-en="QuickLook website ↗" href="https://quicklookapp.vercel.app/" rel="noopener" target="_blank">QuickLook 官网 ↗</a><a data-en="Source repository ↗" href="https://github.com/QL-Win/QuickLook" rel="noopener" target="_blank">源码仓库 ↗</a><a data-en="Download the app ↗" href="https://github.com/QL-Win/QuickLook/releases" rel="noopener" target="_blank">下载主程序 ↗</a><a data-en="All plugin formats ↗" href="https://github.com/QL-Win/QuickLook/wiki/Available-Plugins" rel="noopener" target="_blank">插件可扩展格式一览 ↗</a></div>
+</div>
+<div class="family" id="related">
+<a href="https://yancongya.github.io/QuickLook.Plugin.PagViewer/">
+<img alt="" loading="lazy" src="assets/family-pag.png"/>
+<b>PagViewer ↗</b>
+<span data-en="PAG animation preview">PAG 动效预览</span>
+</a>
+<a href="https://yancongya.github.io/QuickLook.Plugin.AlphaVideoViewer/">
+<img alt="" loading="lazy" src="assets/family-alpha.png"/>
+<b>AlphaVideoViewer ↗</b>
+<span data-en="Alpha video compositing">透明视频与遮罩合成</span>
+</a>
+<a href="https://yancongya.github.io/QuickLook.Plugin.MotionViewer/">
+<img alt="" loading="lazy" src="assets/family-motion.svg"/>
+<b>MotionViewer ↗</b>
+<span data-en="Multi-format motion preview">多种动效格式聚合预览</span>
+</a>
+<a href="https://yancongya.github.io/QuickLook.Plugin.PluginManager/">
+<img alt="" loading="lazy" src="assets/family-manager.svg"/>
+<b>PluginManager ↗</b>
+<span data-en="Install and manage plugins">插件安装、更新与管理</span>
+</a>
+<a href="https://yancongya.github.io/QuickLook.Plugin.GalaceanEffectsViewer/">
+<img alt="" loading="lazy" src="assets/family-ge.png"/>
+<b>Galacean Effects ↗</b>
+<span data-en="Galacean Effects scene preview">Galacean Effects 场景预览</span>
+</a>
+</div>
+</div>
+</section>
+
+<section class="faq-flow" id="faq">
+<div class="wrap">
+<div class="faq-heading">
+<h2 data-en="Frequently asked questions">常见问题</h2>
+<p data-en="About file detection, preview behavior and requirements.">关于接管范围、预览行为与运行环境。</p>
+</div>
+<div class="faq-list">
+<article class="faq-row">
+<span class="faq-index" aria-hidden="true">Q1</span>
+<strong data-en="Which SVGA versions are supported?">支持哪些 SVGA 版本？</strong>
+<p data-en="Supports SVGA 1.x (ZIP) and 2.x (zlib); only .svga files are handled. Folders and other types are ignored.">支持 SVGA 1.x（ZIP）与 2.x（zlib）；只处理 .svga 文件，目录和其他类型不接管。</p>
+</article>
+<article class="faq-row">
+<span class="faq-index" aria-hidden="true">Q2</span>
+<strong data-en="Does previewing edit my files?">预览会修改源文件吗？</strong>
+<p data-en="Preview leaves the .svga file intact. Saving a frame writes a PNG next to the source, so that folder must be writable.">预览不修改 .svga 文件。保存当前帧会在源文件旁写入 PNG，因此该目录需要可写。</p>
+</article>
+<article class="faq-row">
+<span class="faq-index" aria-hidden="true">Q3</span>
+<strong data-en="What do I need?">运行环境有什么要求？</strong>
+<p data-en="Use desktop QuickLook 4.x with WebView2 Runtime on Windows 10/11. Performance depends on your GPU and WebView2 version.">建议使用 Windows 10/11 桌面版 QuickLook 4.x 和 WebView2 Runtime；实际渲染性能取决于本机 GPU 与 WebView2 版本。</p>
+</article>
+</div>
+</div>
+</section>
   <section class="download" id="download">
     <div class="wrap">
       <div class="package-art" aria-label="SVGA 下载包装插画"><div class="package-art-inner"></div></div>
-      <h2 data-en="Download SvgaViewer for free">免费下载 SvgaViewer</h2>
+      <h2 data-en="Get SvgaViewer">获取 SvgaViewer</h2>
       <p data-en="Bring SVGA animation preview to your everyday QuickLook workflow.">把 SVGA 动画预览，放进每天都在用的 QuickLook。</p>
-      <div class="download-buttons"><a class="download-button" href="https://github.com/yancongya/QuickLook.Plugin.SvgaViewer/releases/latest/download/QuickLook.Plugin.SvgaViewer.qlplugin"><img src="./assets/svga-logo.png" alt=""><span data-en="SvgaViewer Download">SvgaViewer 下载</span></a><a class="download-button" href="https://quicklookapp.vercel.app/" target="_blank" rel="noopener"><img src="./assets/quicklook-icon.png" alt=""><span data-en="QuickLook official download ↗">QuickLook 官方下载 ↗</span></a><a class="download-button" href="./develop.html"><img src="./assets/svga-logo.png" alt=""><span data-en="Source & build →">源码与构建 →</span></a></div>
+      <div class="download-buttons"><a class="download-button" href="https://github.com/yancongya/QuickLook.Plugin.SvgaViewer/releases/latest/download/QuickLook.Plugin.SvgaViewer.qlplugin"><img src="./assets/svga-logo.png" alt=""><span data-en="Download .qlplugin ↓">下载 .qlplugin ↓</span></a><a class="download-button" href="https://quicklookapp.vercel.app/" target="_blank" rel="noopener"><img src="./assets/quicklook-icon.png" alt=""><span data-en="QuickLook official download ↗">QuickLook 官方下载 ↗</span></a><a class="download-button" href="./develop.html"><img src="./assets/svga-logo.png" alt=""><span data-en="Source &amp; build →">源码结构与开发 →</span></a></div>
       <span class="download-note">.qlplugin · Windows 10 / 11 · QuickLook 4.x · GPL-3.0</span>
     </div>
   </section>
@@ -118,7 +173,7 @@ Samples/ · Scripts/</code></pre><a href="./develop.html" data-en="View build an
 <footer class="page-footer"><div class="wrap"><div><strong>SvgaViewer</strong><p data-en="An independent QuickLook plugin for SVGA files.">独立的 QuickLook SVGA 文件预览插件。</p></div><div><a href="https://github.com/yancongya/QuickLook.Plugin.SvgaViewer" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/QL-Win/QuickLook" target="_blank" rel="noopener">QuickLook</a><a href="https://svga.io/" target="_blank" rel="noopener" data-en="About SVGA">了解 SVGA</a></div></div><div class="wrap footer-fine"><span>GPL-3.0 · SvgaViewer</span><span data-en="SVGA branding and the download package artwork are reused from pag.io. This is an independent plugin.">SVGA 标识与下载包装复用自 pag.io，本页为独立插件页面。</span></div></footer>
 </div>
 <div class="help"><button id="help-toggle" type="button" aria-expanded="false" aria-controls="help-panel" aria-label="常见问题"><img src="./assets/reference/pag.qq.com/img/new_official_website/cs.png" width="96" height="96" alt=""></button><aside id="help-panel" hidden><h2 data-en="A few useful answers">开始之前，你可能想知道</h2><details><summary data-en="Is QuickLook required?">需要先安装 QuickLook 吗？</summary><p data-en="Yes. SvgaViewer is a plugin for QuickLook 4.x, not a standalone player.">需要。SvgaViewer 是 QuickLook 4.x 的插件，需要配合 QuickLook 使用。</p></details><details><summary data-en="Does it work on macOS?">支持 macOS 吗？</summary><p data-en="This plugin is for Windows 10/11. It is not a macOS Quick Look extension.">此插件面向 Windows 10/11，不是 macOS 的 Quick Look 扩展。</p></details><details><summary data-en="Where is the PNG saved?">导出的 PNG 保存在哪里？</summary><p data-en="The current frame is saved beside the original SVGA file.">当前帧导出的 PNG 会保存在 SVGA 文件旁边。</p></details><a href="https://github.com/yancongya/QuickLook.Plugin.SvgaViewer/issues" target="_blank" rel="noopener" data-en="View issues and feedback">查看问题与反馈</a></aside></div>
-<script type="module" src="./page.js?v=20261024-4"></script>
+<script type="module" src="./page.js?v=20261231-2"></script>
 <script defer src="./preview-ux.js"></script>
 </body>
 </html>
