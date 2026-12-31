@@ -3,6 +3,7 @@
 <head>
     <meta charset="utf-8">
     <link rel="stylesheet" href="motion-ui.css">
+    <link rel="stylesheet" href="motion-inspector.css">
 <style>
         :root {
             --bg: #202020;
@@ -217,6 +218,7 @@
     <script src="motion-layout.js" data-features=""></script>
     <script src="motion-ui.js"></script>
     <script src="motion-interactions.js"></script>
+    <script src="motion-inspector.js"></script>
 <script src="https://assets.local/jszip.min.js"></script>
     <script src="https://assets.local/jszip-utils.min.js"></script>
     <!-- SVGAPlayer-Web -->
@@ -310,7 +312,31 @@
             'SCALE_Fit': {zh:'适应',en:'Fit'},
             'SCALE_Zoom': {zh:'裁剪',en:'Zoom'},
             'SCALE_Fill': {zh:'拉伸',en:'Fill'},
-            'INSP_TextPlaceholder': {zh:'输入替换文本...',en:'Enter text...'}
+            'INSP_TextPlaceholder': {zh:'输入替换文本...',en:'Enter text...'},
+            'MI_Source': {zh:'原始素材',en:'Original asset'},
+            'MI_SourceNote': {zh:'仅原始位图，不含变换、遮罩与特效',en:'Raw bitmap only; transforms, mattes and effects are not applied'},
+            'MI_Vector': {zh:'矢量',en:'Vector'},
+            'MI_VectorNote': {zh:'矢量图层，没有位图原始素材',en:'Vector layer has no bitmap source'},
+            'MI_Missing': {zh:'缺失资源',en:'Missing asset'},
+            'MI_MissingNote': {zh:'文件内未找到对应的图片资源',en:'Image resource was not found in the file'},
+            'MI_Audio': {zh:'音频',en:'Audio'},
+            'MI_AudioNote': {zh:'音频轨道，没有图像预览',en:'Audio track has no image preview'},
+            'MI_Error': {zh:'无法解码',en:'Undecodable'},
+            'MI_ErrorNote': {zh:'图片资源无法解码',en:'Image resource could not be decoded'},
+            'MI_Loading': {zh:'加载预览…',en:'Loading preview…'},
+            'MI_TabLayers': {zh:'图层',en:'Layers'},
+            'MI_TabResources': {zh:'资源',en:'Resources'},
+            'MI_ResourcesEmpty': {zh:'文件内没有可预览的位图资源',en:'No previewable bitmap resources in this file'},
+            'MI_Refs': {zh:'引用图层',en:'Referenced by'},
+            'MI_ActionLocate': {zh:'定位',en:'Locate'},
+            'MI_ActionIsolate': {zh:'独显',en:'Isolate'},
+            'MI_ActionExitIsolate': {zh:'退出独显',en:'Exit isolate'},
+            'MI_ActionHide': {zh:'隐藏',en:'Hide'},
+            'MI_ActionShow': {zh:'显示',en:'Show'},
+            'MI_ActionExport': {zh:'导出原图',en:'Export asset'},
+            'MI_MultiSelected': {zh:'已选 {n} 层',en:'{n} selected'},
+            'MI_ExportDone': {zh:'原图已导出',en:'Asset exported'},
+            'MI_ExportFailed': {zh:'导出失败',en:'Export failed'}
         };
         var lang = (navigator.language || 'zh').startsWith('zh') ? 'zh' : 'en';
         var _t = _defaultT;
@@ -386,6 +412,96 @@
         var SAFE_TOP = 36, SAFE_BOTTOM = 42, SAFE_SIDE = 8, MIN_PERF_W = 232, MIN_PERF_H = 200;
         var selectedItem = null;
         var structNodeList = [];
+        var hiddenSpriteIds = {};
+        var soloSpriteId = '';
+        var overlay = null;
+
+        var inspectorLabels = {};
+        function refreshInspectorLabels() {
+            inspectorLabels.hint = T('STRUCT_Hint');
+            inspectorLabels.source = T('MI_Source');
+            inspectorLabels.sourceNote = T('MI_SourceNote');
+            inspectorLabels.vector = T('MI_Vector');
+            inspectorLabels.vectorNote = T('MI_VectorNote');
+            inspectorLabels.missing = T('MI_Missing');
+            inspectorLabels.missingNote = T('MI_MissingNote');
+            inspectorLabels.audio = T('MI_Audio');
+            inspectorLabels.audioNote = T('MI_AudioNote');
+            inspectorLabels.error = T('MI_Error');
+            inspectorLabels.errorNote = T('MI_ErrorNote');
+            inspectorLabels.loading = T('MI_Loading');
+            inspectorLabels.tabLayers = T('MI_TabLayers');
+            inspectorLabels.tabResources = T('MI_TabResources');
+            inspectorLabels.resourcesEmpty = T('MI_ResourcesEmpty');
+            inspectorLabels.refs = T('MI_Refs');
+            inspectorLabels.actionLocate = T('MI_ActionLocate');
+            inspectorLabels.actionIsolate = T('MI_ActionIsolate');
+            inspectorLabels.actionExitIsolate = T('MI_ActionExitIsolate');
+            inspectorLabels.actionHide = T('MI_ActionHide');
+            inspectorLabels.actionShow = T('MI_ActionShow');
+            inspectorLabels.actionExport = T('MI_ActionExport');
+            inspectorLabels.multiSelected = T('MI_MultiSelected');
+            inspectorLabels.shape = T('MI_Vector');
+            inspectorLabels.shapeNote = T('MI_VectorNote');
+            if (inspector) inspector.setLabels(inspectorLabels);
+        }
+        var inspector = MotionInspector.create({
+            panel: structPanel,
+            body: structBody,
+            footer: structFooter,
+            labels: inspectorLabels,
+            resolve: resolveSvgaResource,
+            multiSelect: true,
+            actions: {
+                locate: svgaLocateItem,
+                isolate: svgaIsolateItem,
+                hide: svgaHideItem,
+                export: svgaExportItems
+            },
+            getState: svgaInspectorState,
+            onSelect: function(item) { selectedItem = item; if (overlay) overlay.setItem(item); },
+            onSelectionChange: function(list, primary) {
+                if (primary) selectedItem = primary;
+                if (overlay) overlay.setItem(primary);
+            },
+            onEscape: function() {
+                selectedItem = null;
+                if (overlay) overlay.setItem(null);
+            },
+            onActivate: function(item) {
+                if (!item || item.kind === 'audio') return;
+                selectedItem = item;
+                expandedEditId = expandedEditId === item.id ? null : item.id;
+                refreshStructureTree();
+            }
+        });
+        overlay = MotionInspector.createOverlay({
+            getBounds: function(item) { return svgaSpriteBounds(item); }
+        });
+        window.__svgaInspector = inspector;
+        window.__svgaOverlay = overlay;
+        window.__svgaVisibility = function() { return { hidden: Object.keys(hiddenSpriteIds), solo: soloSpriteId }; };
+        window.__svgaDebug = function(id) {
+            var idx = spriteIndexFromId(id);
+            var sp = idx >= 0 && svgaData && svgaData.sprites ? svgaData.sprites[idx] : null;
+            var frame = player && typeof player._currentFrame === 'number' ? player._currentFrame : currentFrame;
+            var fr = sp && sp.frames ? sp.frames[frame] : null;
+            var first = -1;
+            if (sp && sp.frames) {
+                for (var i = 0; i < sp.frames.length; i++) {
+                    if (frameAlpha(sp.frames[i]) >= 0.05) { first = i; break; }
+                }
+            }
+            return {
+                index: idx,
+                frame: frame,
+                firstVisible: first,
+                currentAlpha: fr ? frameAlpha(fr) : null,
+                hiddenByState: idx >= 0 ? spriteHiddenByState(idx) : null,
+                playing: !!isPlaying
+            };
+        };
+        window.__miStats = function() { return inspector ? inspector.stats() : null; };
 
         window.applyI18n = function() {
             lang = window.__lang || lang;
@@ -422,8 +538,10 @@
             document.querySelector('.swatch[data-bg="black"]').title = T('BG_Black');
             customColor.title = T('BG_Custom');
             statusEl.textContent = T('STATUS_Loading');
+            refreshInspectorLabels();
             if (svgaMeta) {
                 updateMetaPanel();
+                if (svgaData) buildStructureRows();
                 refreshStructureTree();
             }
         };
@@ -717,8 +835,269 @@
             });
         }
 
+        function resolveSvgaResource(resourceId) {
+            if (!resourceId || !svgaData) return null;
+            var dyn = player && player._dynamicImage;
+            if (dyn) {
+                if (dyn[resourceId]) return { dataUrl: dyn[resourceId] };
+                var baseKey = resourceId.replace(/\.matte$/, '');
+                if (baseKey !== resourceId && dyn[baseKey]) return { dataUrl: dyn[baseKey] };
+            }
+            var images = svgaData.images || {};
+            var raw = images[resourceId];
+            if (typeof raw === 'string' && raw.length > 0) {
+                if (raw.indexOf('data:') === 0) return { dataUrl: raw };
+                return { base64: raw };
+            }
+            if (raw && (raw instanceof Uint8Array || raw instanceof ArrayBuffer || ArrayBuffer.isView(raw))) {
+                return { bytes: raw };
+            }
+            return null;
+        }
+
+        // --- Layer inspection: visibility, bounds, locate, raw asset export ---
+        function spriteIndexFromId(id) {
+            if (!id || String(id).indexOf('sp_') !== 0) return -1;
+            var n = parseInt(String(id).slice(3), 10);
+            return isNaN(n) ? -1 : n;
+        }
+        function frameAlpha(fr) {
+            if (!fr) return 0;
+            return fr.alpha === undefined || fr.alpha === null ? 1 : fr.alpha;
+        }
+        function spriteMatteKeeperIndex(soloIdx) {
+            if (!svgaData || soloIdx < 0) return -1;
+            var sp = (svgaData.sprites || [])[soloIdx];
+            if (!sp || !sp.matteKey) return -1;
+            var list = svgaData.sprites || [];
+            for (var i = 0; i < list.length; i++) {
+                if (list[i] && list[i].imageKey === sp.matteKey) return i;
+            }
+            return -1;
+        }
+        function spriteHiddenByState(idx) {
+            if (soloSpriteId) {
+                if (soloSpriteId === 'sp_' + idx) return false;
+                var soloIdx = spriteIndexFromId(soloSpriteId);
+                return spriteMatteKeeperIndex(soloIdx) !== idx;
+            }
+            return !!hiddenSpriteIds[idx];
+        }
+        function restoreSpriteAlphas() {
+            if (!svgaData) return;
+            var sprites = svgaData.sprites || [];
+            for (var i = 0; i < sprites.length; i++) {
+                var frames = (sprites[i] && sprites[i].frames) || [];
+                for (var f = 0; f < frames.length; f++) {
+                    var fr = frames[f];
+                    if (fr && Object.prototype.hasOwnProperty.call(fr, '__miOrigAlpha')) {
+                        fr.alpha = fr.__miOrigAlpha;
+                        delete fr.__miOrigAlpha;
+                    }
+                }
+            }
+        }
+        function updateSpriteRowClasses() {
+            if (!structBody) return;
+            var rows = structBody.querySelectorAll('.s-row[data-row-id]');
+            for (var i = 0; i < rows.length; i++) {
+                var idx = spriteIndexFromId(rows[i].getAttribute('data-row-id'));
+                if (idx >= 0) rows[i].classList.toggle('mi-layer-hidden', spriteHiddenByState(idx));
+            }
+            if (inspector) inspector.refresh();
+        }
+        function applySpriteVisibility() {
+            if (!svgaData) return;
+            restoreSpriteAlphas();
+            var sprites = svgaData.sprites || [];
+            for (var i = 0; i < sprites.length; i++) {
+                if (!spriteHiddenByState(i)) continue;
+                var frames = (sprites[i] && sprites[i].frames) || [];
+                for (var f = 0; f < frames.length; f++) {
+                    var fr = frames[f];
+                    if (!fr) continue;
+                    fr.__miOrigAlpha = fr.alpha;
+                    fr.alpha = 0;
+                }
+            }
+            if (player && player._renderer && typeof player._renderer.drawFrame === 'function') {
+                try { player._renderer.drawFrame(player._currentFrame || currentFrame || 0); } catch (e) {}
+            }
+            updateSpriteRowClasses();
+            if (overlay) overlay.refresh();
+        }
+        function resetSpriteVisibility(clearState) {
+            restoreSpriteAlphas();
+            if (clearState) { hiddenSpriteIds = {}; soloSpriteId = ''; }
+            if (svgaData && player && player._renderer && typeof player._renderer.drawFrame === 'function') {
+                try { player._renderer.drawFrame(player._currentFrame || currentFrame || 0); } catch (e) {}
+            }
+            updateSpriteRowClasses();
+            if (overlay) overlay.refresh();
+        }
+        function svgaInspectorState(item) {
+            var idx = spriteIndexFromId(item && item.id);
+            if (idx < 0) return {};
+            return {
+                hidden: !!hiddenSpriteIds[idx] && soloSpriteId !== item.id,
+                soloed: soloSpriteId === item.id
+            };
+        }
+        function svgaLocateItem(item) {
+            var idx = spriteIndexFromId(item && item.id);
+            if (idx < 0 || !svgaData || !player) return;
+            var sp = (svgaData.sprites || [])[idx];
+            if (!sp || !sp.frames || !sp.frames.length) return;
+            if (hiddenSpriteIds[idx]) delete hiddenSpriteIds[idx];
+            if (soloSpriteId && soloSpriteId !== item.id) soloSpriteId = '';
+            applySpriteVisibility();
+            var target = -1;
+            if (player._currentFrame >= 0 && player._currentFrame < sp.frames.length && frameAlpha(sp.frames[player._currentFrame]) >= 0.05) target = player._currentFrame;
+            if (target < 0) {
+                for (var f = 0; f < sp.frames.length; f++) {
+                    if (frameAlpha(sp.frames[f]) >= 0.05) { target = f; break; }
+                }
+            }
+            if (target < 0) return;
+            var wasPlaying = isPlaying;
+            try {
+                player.stepToFrame(target, false);
+            } catch (e) { return; }
+            currentFrame = target;
+            var p = totalFrames > 0 ? target / totalFrames : 0;
+            MotionUI.setProgress(p);
+            timeEl.textContent = fmt(target, fps) + ' / ' + fmt(totalFrames, fps) + '  ' + target + '/' + totalFrames;
+            if (perfVisible) perfFrameLabel.textContent = target + ' / ' + totalFrames;
+            if (wasPlaying && typeof player.startAnimation === 'function') {
+                try { player.startAnimation(isReverse); } catch (e) {}
+                isPlaying = true;
+                MotionUI.setPlaying(true);
+            }
+            if (overlay) overlay.refresh();
+        }
+        function svgaIsolateItem(item) {
+            if (!item) return;
+            var idx = spriteIndexFromId(item.id);
+            if (idx < 0) return;
+            soloSpriteId = soloSpriteId === item.id ? '' : item.id;
+            applySpriteVisibility();
+        }
+        function svgaHideItem(item, list) {
+            if (!item) return;
+            soloSpriteId = '';
+            var targets = (list && list.length > 1 ? list : [item]).filter(function(it) { return spriteIndexFromId(it.id) >= 0; });
+            if (!targets.length) return;
+            var allHidden = targets.every(function(it) { return !!hiddenSpriteIds[spriteIndexFromId(it.id)]; });
+            targets.forEach(function(it) {
+                var idx = spriteIndexFromId(it.id);
+                if (allHidden) delete hiddenSpriteIds[idx];
+                else hiddenSpriteIds[idx] = true;
+            });
+            applySpriteVisibility();
+        }
+        function svgaBlobFromResource(resourceId) {
+            return new Promise(function(resolve, reject) {
+                var res = resolveSvgaResource(resourceId);
+                if (!res) { reject(new Error('missing')); return; }
+                function fromBytes(bytes, mime) {
+                    var u8 = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes.buffer || bytes);
+                    var copy = new Uint8Array(u8.length);
+                    copy.set(u8);
+                    resolve({ blob: new Blob([copy], { type: mime }), mime: mime, size: copy.length });
+                }
+                function guessMimeFromBase64(b64) {
+                    if (b64.indexOf('iVBO') === 0) return 'image/png';
+                    if (b64.indexOf('/9j/') === 0) return 'image/jpeg';
+                    if (b64.indexOf('UklGR') === 0) return 'image/webp';
+                    if (b64.indexOf('R0lGOD') === 0) return 'image/gif';
+                    return 'image/png';
+                }
+                try {
+                    if (res.dataUrl) {
+                        fetch(res.dataUrl).then(function(r) { return r.blob(); }).then(function(blob) {
+                            resolve({ blob: blob, mime: blob.type || 'image/png' });
+                        }, reject);
+                        return;
+                    }
+                    if (res.base64) {
+                        var bin = atob(res.base64);
+                        var arr = new Uint8Array(bin.length);
+                        for (var i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+                        fromBytes(arr, guessMimeFromBase64(res.base64));
+                        return;
+                    }
+                    if (res.bytes) { fromBytes(res.bytes, 'image/png'); return; }
+                    reject(new Error('missing'));
+                } catch (e) { reject(e); }
+            });
+        }
+        function svgaExportItems(item, list) {
+            var raw = (list && list.length > 1 ? list : [item]).filter(function(it) { return it && it.resourceId && it.capabilities && it.capabilities.export; });
+            var seen = {};
+            var targets = raw.filter(function(it) {
+                if (seen[it.resourceId]) return false;
+                seen[it.resourceId] = true;
+                return true;
+            });
+            if (!targets.length) return Promise.resolve();
+            var chain = Promise.resolve();
+            targets.forEach(function(it) {
+                chain = chain.then(function() {
+                    return svgaBlobFromResource(it.resourceId).then(function(result) {
+                        var ext = result.mime.indexOf('png') >= 0 ? 'png' : result.mime.indexOf('jpeg') >= 0 ? 'jpg' : result.mime.indexOf('webp') >= 0 ? 'webp' : result.mime.indexOf('gif') >= 0 ? 'gif' : 'png';
+                        var stem = String(it.resourceId).replace(/\.matte$/, '').replace(/[\\/:*?"<>|]/g, '_') || 'asset';
+                        return MotionInspector.exportAsset(result.blob, stem + '.' + ext);
+                    });
+                });
+            });
+            return chain.then(function() { showToast(T('MI_ExportDone')); }, function() { showToast(T('MI_ExportFailed')); });
+        }
+        function svgaSpriteBounds(item) {
+            var idx = spriteIndexFromId(item && item.id);
+            if (idx < 0 || !svgaData || !player) return null;
+            if (spriteHiddenByState(idx)) return null;
+            var sp = (svgaData.sprites || [])[idx];
+            if (!sp || !sp.frames || !sp.frames.length) return null;
+            var fi = Math.max(0, Math.min(sp.frames.length - 1, player._currentFrame || currentFrame || 0));
+            var fr = sp.frames[fi];
+            if (!fr || frameAlpha(fr) < 0.05) return null;
+            var rect = canvas.getBoundingClientRect();
+            if (!rect.width || !rect.height || !canvas.width || !canvas.height) return null;
+            var tr = fr.transform || { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
+            var g = player._globalTransform || { a: 1, b: 0, c: 0, d: 1, tx: 0, ty: 0 };
+            var layout = fr.layout || {};
+            var w = layout.width > 0 ? layout.width : ((sp.frames[0] && sp.frames[0].layout && sp.frames[0].layout.width) || 0);
+            var h = layout.height > 0 ? layout.height : ((sp.frames[0] && sp.frames[0].layout && sp.frames[0].layout.height) || 0);
+            if (!(w > 0) || !(h > 0)) return null;
+            var sx = rect.width / canvas.width, sy = rect.height / canvas.height;
+            function project(x, y) {
+                var x1 = tr.a * x + tr.c * y + tr.tx;
+                var y1 = tr.b * x + tr.d * y + tr.ty;
+                var x2 = g.a * x1 + g.c * y1 + g.tx;
+                var y2 = g.b * x1 + g.d * y1 + g.ty;
+                return [rect.left + x2 * sx, rect.top + y2 * sy];
+            }
+            var pts = [project(0, 0), project(w, 0), project(w, h), project(0, h)];
+            var minX = Math.min(pts[0][0], pts[1][0], pts[2][0], pts[3][0]);
+            var maxX = Math.max(pts[0][0], pts[1][0], pts[2][0], pts[3][0]);
+            var minY = Math.min(pts[0][1], pts[1][1], pts[2][1], pts[3][1]);
+            var maxY = Math.max(pts[0][1], pts[1][1], pts[2][1], pts[3][1]);
+            return { left: minX, top: minY, width: Math.max(1, maxX - minX), height: Math.max(1, maxY - minY), label: item.name || item.key || '' };
+        }
+
         // --- Load SVGA (1.x and 2.x) ---
+        var fileGeneration = 0;
         async function loadFile(base64, jszipSrc, svgaSrc) {
+            var gen = ++fileGeneration;
+            resetSpriteVisibility(true);
+            if (overlay) overlay.setItem(null);
+            if (inspector) inspector.beginFile();
+            if (structBody) structBody.innerHTML = '';
+            selectedItem = null;
+            expandedEditId = null;
+            if (player && typeof player.pauseAnimation === 'function') {
+                try { player.pauseAnimation(); } catch (e) {}
+            }
             try {
                 statusEl.textContent = T('STATUS_InitSDK');
                 log('Loading SVGAPlayer-Web');
@@ -754,6 +1133,7 @@
                 hookSvgaRenderer(player);
 
                 parser.load(dataUri, async function(videoItem) {
+                    if (gen !== fileGeneration) return;
                     log('SVGA parsed successfully');
 
                     // Get metadata using official API
@@ -797,6 +1177,7 @@
 
                                 // Get image dimensions
                                 var dimensions = base64Data ? await getImageDimensions(base64Data) : {width: 0, height: 0};
+                                if (gen !== fileGeneration) return;
                                 imageDetails.push({
                                     key: key,
                                     width: dimensions.width,
@@ -820,6 +1201,8 @@
                         log('  ' + img.key + ' --- {"width":' + img.width + ',"height":' + img.height + '}');
                     });
                     log('=== End Metadata ===');
+
+                    if (gen !== fileGeneration) return;
 
                     // Store metadata
                     svgaData = videoItem;
@@ -878,6 +1261,7 @@
                     }
 
                     player.onFrame(function(frame) {
+                        if (gen !== fileGeneration) return;
                         var now = performance.now();
                         if (lastFrameTs > 0 && isPlaying) {
                             var dtMs = now - lastFrameTs;
@@ -899,6 +1283,7 @@
 
                     if (typeof player.onFinished === 'function') {
                         player.onFinished(function() {
+                            if (gen !== fileGeneration) return;
                             if (!isLooping) {
                                 isPlaying = false;
                                 MotionUI.setPlaying(false);
@@ -916,12 +1301,14 @@
                     if (window.chrome && window.chrome.webview)
                         window.chrome.webview.postMessage({type:'loaded', width:svgaMeta.width, height:svgaMeta.height});
                 }, function(error) {
+                    if (gen !== fileGeneration) return;
                     log('SVGA parse error: ' + error);
                     statusEl.textContent = T('STATUS_InvalidFile');
                     if (window.chrome && window.chrome.webview)
                         window.chrome.webview.postMessage({type:'error', message: 'Failed to parse SVGA: ' + error});
                 });
             } catch(err) {
+                if (gen !== fileGeneration) return;
                 statusEl.textContent = T('STATUS_Error') + ': ' + err.message;
                 log('Error: ' + err.message);
                 if (window.chrome && window.chrome.webview)
@@ -983,6 +1370,11 @@
             if (structVisible) closeTopPopups('struct');
             if (btnStruct) btnStruct.classList.toggle('pinned', structVisible);
             if (structPanel) structPanel.classList.toggle('show', structVisible);
+            if (!structVisible && expandedEditId) {
+                expandedEditId = null;
+                refreshStructureTree();
+            }
+            if (inspector) inspector.setOpen(structVisible);
         }
         var structResize = { active:false };
         MotionUI.bindStructure({toggle:toggleStruct, resize:structResize,
@@ -993,7 +1385,9 @@
             btnResetDynTop.addEventListener('click', function(e) {
                 e.stopPropagation();
                 if (player && typeof player.clearDynamicObjects === 'function') {
+                    resetSpriteVisibility(true);
                     player.clearDynamicObjects();
+                    if (inspector) inspector.invalidateAll();
                     showToast(T('TOAST_DynamicReset'));
                 }
             });
@@ -1034,6 +1428,15 @@
             });
         });
 
+        function spriteHasVectorFrames(sp) {
+            var frames = sp && sp.frames ? sp.frames : [];
+            for (var f = 0; f < frames.length; f++) {
+                var fr = frames[f];
+                if (fr && ((fr.shapes && fr.shapes.length) || fr.maskPath)) return true;
+            }
+            return false;
+        }
+
         function buildStructureRows() {
             structNodeList = [];
             if (!svgaData) return;
@@ -1048,6 +1451,13 @@
                 var im = sp.imageKey ? imgMap[sp.imageKey] : null;
                 var w = im ? im.width : 0;
                 var h = im ? im.height : 0;
+                var hasShapes = spriteHasVectorFrames(sp);
+                var isVector = /\.vector$/i.test(key) || hasShapes;
+                var placeholder = im ? null : (isVector ? 'vector' : 'missing');
+                var kfCount = sp.frames ? sp.frames.length : 0;
+                var attrs = [];
+                if (kfCount) attrs.push({ label: T('INSP_KeyFrames'), value: String(kfCount) });
+                if (sp.matteKey) attrs.push({ label: T('INSP_MatteKey'), value: sp.matteKey });
                 structNodeList.push({
                     id: 'sp_' + i,
                     order: structNodeList.length,
@@ -1059,7 +1469,18 @@
                     area: w * h,
                     bytes: im ? im.size : 0,
                     matteKey: sp.matteKey || '',
-                    kfCount: sp.frames ? sp.frames.length : 0
+                    kfCount: kfCount,
+                    resourceId: im ? sp.imageKey : null,
+                    resourceName: im ? sp.imageKey : '',
+                    placeholder: placeholder,
+                    isVector: isVector,
+                    capabilities: {
+                        locate: true,
+                        isolate: true,
+                        hide: true,
+                        export: !!(im && sp.imageKey)
+                    },
+                    attrs: attrs
                 });
             }
 
@@ -1074,7 +1495,12 @@
                     width: img.width,
                     height: img.height,
                     area: img.width * img.height,
-                    bytes: img.size || 0
+                    bytes: img.size || 0,
+                    resourceId: img.key,
+                    resourceName: img.key,
+                    placeholder: null,
+                    capabilities: { export: true },
+                    attrs: []
                 });
             }
 
@@ -1090,7 +1516,10 @@
                     width: 0,
                     height: 0,
                     area: 0,
-                    bytes: 0
+                    bytes: 0,
+                    resourceId: null,
+                    placeholder: 'audio',
+                    attrs: []
                 });
             }
         }
@@ -1122,7 +1551,7 @@
                 var bytesStr = fmtBytes(r.bytes);
                 var isSel = selectedItem && selectedItem.id === r.id;
                 html += '<div class="s-row' + (isSel ? ' selected' : '') + '" data-row-id="' + r.id + '">'
-                    + '<div class="s-name" title="' + escapeHtml(r.key) + '">' + escapeHtml(r.key) + '</div>'
+                    + '<div class="s-name" title="' + escapeHtml(r.key) + '"><span class="s-thumb" aria-hidden="true"></span><span class="s-name-text">' + escapeHtml(r.key) + '</span></div>'
                     + '<div class="s-type t-' + r.kind + '">' + escapeHtml(r.typeLabel) + '</div>'
                     + '<div class="s-num">' + sizeStr + '</div>'
                     + '<div class="s-num">' + bytesStr + '</div>'
@@ -1140,34 +1569,9 @@
                         + '</div>';
                 }
             }
+            var prevScroll = structBody.scrollTop;
             structBody.innerHTML = html;
-
-            structBody.querySelectorAll('.s-row').forEach(function(el) {
-                var rid = el.dataset.rowId;
-                var item = rows.find(function(x) { return x.id === rid; });
-                el.addEventListener('click', function(e) {
-                    e.stopPropagation();
-                    selectedItem = item;
-                    if (structFooter && item) {
-                        var tags = [];
-                        tags.push('<span class="sf-tag">' + escapeHtml(item.key) + '</span>');
-                        tags.push('<span class="sf-tag">' + escapeHtml(item.typeLabel) + '</span>');
-                        if (item.width > 0) tags.push('<span class="sf-tag">' + item.width + '×' + item.height + '</span>');
-                        if (item.bytes > 0) tags.push('<span class="sf-tag">' + fmtBytes(item.bytes) + '</span>');
-                        if (item.kfCount) tags.push('<span class="sf-tag">' + escapeHtml(T('INSP_KeyFrames')) + ': ' + item.kfCount + '</span>');
-                        if (item.matteKey) tags.push('<span class="sf-tag">' + escapeHtml(T('INSP_MatteKey')) + ': ' + escapeHtml(item.matteKey) + '</span>');
-                        structFooter.innerHTML = tags.join('');
-                    }
-                    refreshStructureTree();
-                });
-                el.addEventListener('dblclick', function(e) {
-                    e.stopPropagation();
-                    if (!item || item.kind === 'audio') return;
-                    selectedItem = item;
-                    expandedEditId = expandedEditId === rid ? null : rid;
-                    refreshStructureTree();
-                });
-            });
+            structBody.scrollTop = prevScroll;
 
             var btnRep = document.getElementById('btnSvgaReplaceImg');
             var inpImg = document.getElementById('svgaImgInput');
@@ -1179,6 +1583,7 @@
                     var reader = new FileReader();
                     reader.onload = function(ev) {
                         player.setImage(ev.target.result, selectedItem.key);
+                        if (inspector) inspector.invalidateResource(selectedItem.resourceId || selectedItem.key);
                         showToast(T('TOAST_ImageUpdated'));
                     };
                     reader.readAsDataURL(f);
@@ -1194,6 +1599,8 @@
                     showToast(T('TOAST_TextUpdated'));
                 });
             }
+            if (inspector) inspector.setItems(rows);
+            updateSpriteRowClasses();
         }
 
         MotionUI.bindShortcuts(stepFrame, btnPlay, toggleMetaPanel, toggleStruct, showControls, {copy:copyCurrentFrame});
