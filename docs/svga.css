@@ -31,7 +31,7 @@ body .main .chapter .btn.blue,.fixedHeaderContainer .header-cta{background:#7739
 body .main .chapter .btn.blue:hover,.fixedHeaderContainer .header-cta:hover{background:#6227c0}
 body .main .chapter .scene{background:#f7f1ff}
 body .download{background:#21192c}
-body .download .package-art-inner{background-image:url('./assets/svga-download-package-purple.png');background-size:contain;background-position:center bottom}
+body .download .package-art-inner{background-image:url('./assets/svga-download-package-purple.webp');background-size:contain;background-position:center bottom}
 body .download .package-art{pointer-events:none}
 body .download .package-art-inner{filter:drop-shadow(0 22px 22px #0005)}
 body .download .download-button{white-space:nowrap}

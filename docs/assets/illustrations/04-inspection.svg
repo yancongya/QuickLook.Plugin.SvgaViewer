@@ -17,7 +17,7 @@
 <symbol id="cursor" viewBox="0 0 28 36"><path d="M3 1V29L10 23L16 34L21 31L15 20H25Z" fill="#fff" stroke="#263754" stroke-width="2"/></symbol>
 <symbol id="art" viewBox="0 0 320 300">
   <ellipse cx="160" cy="279" rx="101" ry="11" fill="#11295c" opacity=".13"/>
-  <image href="./svga-ribbon-art.png" x="10" y="0" width="300" height="280" preserveAspectRatio="xMidYMid meet"/>
+  <image href="./svga-ribbon-art.webp" x="10" y="0" width="300" height="280" preserveAspectRatio="xMidYMid meet"/>
 </symbol>
 </defs><style>
 .play-progress{transform-box:fill-box;transform-origin:left;animation:progress 8s linear infinite}
@@ -31,7 +31,7 @@ text{font-family:"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif}
 @keyframes info{0%,8%{opacity:.96;transform:translateX(18px)}22%,90%{opacity:1;transform:none}100%{opacity:.96;transform:translateX(18px)}}
 @keyframes perf{0%,15%,100%{transform:scaleX(.8)}40%{transform:scaleX(1.1)}70%{transform:scaleX(.94)}}
 @keyframes point{0%,100%{transform:translate(-70px,55px)}18%,88%{transform:none}}
-</style><rect x="24" y="42" width="1020" height="626" rx="24" fill="#f4f4fb" /><g filter="url(#shadow)"><rect x="79" y="100" width="720" height="486" rx="13" fill="url(#dark)" /><rect x="79" y="100" width="720" height="46" rx="10" fill="#292d43" /><rect x="79" y="122" width="720" height="24" rx="0" fill="#292d43" /><text x="99" y="129" class="s white" >brand-motion.svga · QuickLook</text><text x="696" y="128" class="s white" >−    □    ×</text><path d="M79 146H799" stroke="#353b54"/><rect x="94" y="154" width="690" height="359" rx="5" fill="url(#dark-checker)" /><image href="./svga-ribbon-art.png" x="233" y="167" width="370" height="347" preserveAspectRatio="xMidYMid meet" /><rect x="94" y="523" width="690" height="48" rx="8" fill="#171d2d" /><path d="M112 539V555M119 539V555" stroke="#d8deec" stroke-width="3"/><path d="M141 544a8 8 0 1 1 0 8M139 541v7h7" fill="none" stroke="#92a7c7" stroke-width="2"/><defs>
+</style><rect x="24" y="42" width="1020" height="626" rx="24" fill="#f4f4fb" /><g filter="url(#shadow)"><rect x="79" y="100" width="720" height="486" rx="13" fill="url(#dark)" /><rect x="79" y="100" width="720" height="46" rx="10" fill="#292d43" /><rect x="79" y="122" width="720" height="24" rx="0" fill="#292d43" /><text x="99" y="129" class="s white" >brand-motion.svga · QuickLook</text><text x="696" y="128" class="s white" >−    □    ×</text><path d="M79 146H799" stroke="#353b54"/><rect x="94" y="154" width="690" height="359" rx="5" fill="url(#dark-checker)" /><image href="./svga-ribbon-art.webp" x="233" y="167" width="370" height="347" preserveAspectRatio="xMidYMid meet" /><rect x="94" y="523" width="690" height="48" rx="8" fill="#171d2d" /><path d="M112 539V555M119 539V555" stroke="#d8deec" stroke-width="3"/><path d="M141 544a8 8 0 1 1 0 8M139 541v7h7" fill="none" stroke="#92a7c7" stroke-width="2"/><defs>
 <linearGradient id="recess" x2="0" y2="1"><stop stop-color="#080c16"/><stop offset=".45" stop-color="#1d2537"/><stop offset="1" stop-color="#576076"/></linearGradient>
 <radialGradient id="raised" cx=".34" cy=".24" r=".78"><stop stop-color="white"/><stop offset=".63" stop-color="#e7edf5"/><stop offset="1" stop-color="#a1afc4"/></radialGradient>
 <style>.rail-knob{animation:rail-slide 8s linear infinite}@keyframes rail-slide{0%{transform:translateX(8.988px)}90%,100%{transform:translateX(287.616px)}}svg[data-run="paused"] .rail-knob{animation-play-state:paused}@media(prefers-reduced-motion:reduce){.rail-knob{animation:none!important}}</style>
