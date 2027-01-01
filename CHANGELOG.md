@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.2.0] - 2026-12-31
+
+### Added
+- Added the F-key file structure inspector to search elements by key, sort via headers, and preview image/text replacements inline or restore originals
+
+### Changed
+- Migrated the WPF shell and common web player controls onto shared MotionCore (`MotionShell`, `motion-layout.js`, `motion-ui.js`, `motion-interactions.js`), removing ~300 lines from `SvgaViewerPanel.xaml.cs` and unifying toolbar/menu/background interactions across the player family
+- Replaced Windows icon font glyphs with inline SVG icons
+
+### Documentation
+- Updated bilingual READMEs, unified plugin navigation links, and improved mobile layout and in-panel scrolling for long guides
+
+# Changelog
+
 ## [1.1.3] - 2026-12-29
 
 ### Changed
