@@ -142,7 +142,7 @@ html,body{margin:0;min-width:0;background:transparent;overflow:hidden}body{displ
 .pm-demo .marquee{position:absolute;display:none;z-index:6;border:1px solid var(--accent);background:var(--tint);border-radius:3px;pointer-events:none}
 .pm-demo{user-select:none;-webkit-user-select:none}
 @media(prefers-reduced-motion:reduce){.pm-demo .artifact.nudge{animation:none!important}}
-html,body{width:100%;height:100%;margin:0!important;background:transparent!important;overflow:hidden}</style></head><body><div class="pm-demo" id="pm-stage" data-mode="svga"><div class="aura"></div><div class="artifact" id="pm-artifact" role="group" tabindex="0" aria-label="SVGA 文件和预览播放器"><div class="page-content" id="pm-page"><div class="page-fold"></div><div class="file-mark"><img src="./assets/svga-logo.png" alt=""></div><div class="lines"><i></i><i></i><i></i></div><div class="type" id="pm-type">SVGA</div></div><div class="viewer-content" id="pm-viewer"><div class="viewer-head"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="filename" id="pm-filename">animated.svga</span></div><div class="scene"><video id="pm-hero-video" muted loop playsinline preload="metadata" poster="./assets/hero-preview-poster.webp?v=opt1" src="./assets/hero-preview.mp4?v=opt1" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;z-index:2;background:#0b1425"></video><div class="controls" id="pm-controls"><button class="play-control" id="pm-play" type="button" aria-label="暂停动画" title="播放/暂停"><svg viewBox="0 0 20 20"><path d="M5 4h3v12H5zm7 0h3v12h-3z"/></svg></button><input id="pm-timeline" class="timeline" type="range" min="0" max="8000" step="10" value="0" aria-label="动画时间轴"><span class="clock" id="pm-clock">00:00 / 00:08</span></div></div></div></div><span class="file-caption" id="pm-caption">animated.svga</span><div class="marquee" id="pm-marquee" aria-hidden="true"></div><div class="key-row"><button id="pm-key" class="key" type="button" aria-label="按住并松开 Space"><span>SPACE</span></button><span class="key-hint" id="pm-hint">选择文件后点击空格键即可预览</span></div><div class="status" id="pm-status" aria-live="polite">把鼠标移到文件上试试</div></div><script>
+html,body{width:100%;height:100%;margin:0!important;background:transparent!important;overflow:hidden}</style></head><body><div class="pm-demo" id="pm-stage" data-mode="svga"><div class="aura"></div><div class="artifact" id="pm-artifact" role="group" tabindex="0" aria-label="SVGA 文件和预览播放器"><div class="page-content" id="pm-page"><div class="page-fold"></div><div class="file-mark"><img src="./assets/svga-logo.png" alt=""></div><div class="lines"><i></i><i></i><i></i></div><div class="type" id="pm-type">SVGA</div></div><div class="viewer-content" id="pm-viewer"><div class="viewer-head"><i class="dot"></i><i class="dot"></i><i class="dot"></i><span class="filename" id="pm-filename">animated.svga</span></div><div class="scene"><div class="orbit"></div><div class="orbit two"></div><div class="orb"></div><div class="controls" id="pm-controls"><button class="play-control" id="pm-play" type="button" aria-label="暂停动画" title="播放/暂停"><svg viewBox="0 0 20 20"><path d="M5 4h3v12H5zm7 0h3v12h-3z"/></svg></button><input id="pm-timeline" class="timeline" type="range" min="0" max="8000" step="10" value="0" aria-label="动画时间轴"><span class="clock" id="pm-clock">00:00 / 00:08</span></div></div></div></div><span class="file-caption" id="pm-caption">animated.svga</span><div class="marquee" id="pm-marquee" aria-hidden="true"></div><div class="key-row"><button id="pm-key" class="key" type="button" aria-label="按住并松开 Space"><span>SPACE</span></button><span class="key-hint" id="pm-hint">选择文件后点击空格键即可预览</span></div><div class="status" id="pm-status" aria-live="polite">把鼠标移到文件上试试</div></div><script>
 
 (()=>{
 const $=id=>document.getElementById(id);
@@ -150,7 +150,7 @@ const stage=$('pm-stage'),art=$('pm-artifact'),key=$('pm-key'),status=$('pm-stat
 const page=$('pm-page'),viewer=$('pm-viewer'),marquee=$('pm-marquee');
 const FILE={w:104,h:130,r:11},PLAYER={w:332,h:242,r:18};
 let phase='file',held=null,heldPointer=null,animationId=0,raf=0;
-let userInteracted=false;let selected=false,drag=null;
+let selected=false,drag=null,userTouched=false;
 let inView=true;
 if('IntersectionObserver' in window){
  new IntersectionObserver(es=>{inView=es.some(e=>e.isIntersecting)},{threshold:.2}).observe(stage);
@@ -180,7 +180,6 @@ function apply(isOpen){
  art.classList.toggle('opened',isOpen);
  art.classList.remove('morphing','closing');
  art.setAttribute('aria-label',isOpen?'播放器，使用播放按钮和时间轴控制':'文件，仅通过 Space 键展开');
- if(typeof syncHeroVideo==='function')syncHeroVideo();
  say(isOpen?'可播放、暂停与拖动时间轴 · Space 键收回':'鼠标悬停文件，或按住 Space 后松开');
 }
 function releaseKey(){
@@ -254,7 +253,7 @@ function toggle(){
 }
 stage.addEventListener('pointerdown',e=>{
  if(phase!=='file'||e.target.closest('.key-row'))return;
- if(e.target.closest('#pm-artifact')){e.preventDefault();userInteracted=true;if(e.pointerType!=='mouse'&&selected){toggle();return;}select(true);return;}
+ if(e.target.closest('#pm-artifact')){e.preventDefault();if(e.pointerType!=='mouse'&&selected){toggle();return;}select(true);return;}
  if(e.pointerType!=='mouse'||e.button!==0)return;
  const r=stage.getBoundingClientRect();
  drag={x0:e.clientX-r.left,y0:e.clientY-r.top,moved:false};
@@ -282,8 +281,7 @@ art.addEventListener('focus',()=>{if(phase==='file')select(true)});
 art.addEventListener('animationend',()=>art.classList.remove('nudge'));
 key.addEventListener('pointerdown',e=>{
  if(e.pointerType==='mouse'&&e.button!==0)return;
- if(phase==='transition'||held)return;
- userInteracted=true;if(e.pointerType!=='mouse'&&phase==='file'&&!selected)select(true);
+ if(phase==='transition'||held)return;userTouched=true;if(e.pointerType!=='mouse'&&phase==='file'&&!selected)select(true);
  e.preventDefault();press('pointer',e.pointerId);
  try{key.setPointerCapture(e.pointerId)}catch(_){}
 });
@@ -308,76 +306,66 @@ window.addEventListener('keyup',e=>{
 });
 window.addEventListener('blur',cancelHold);
 const playPause=$('pm-play'),timeline=$('pm-timeline'),clock=$('pm-clock');
-const scene=$('pm-viewer'),heroVideo=$('pm-hero-video');
-let durationMs=3000,currentMs=0,playing=true,dragging=false;
-timeline.max=String(durationMs);
-heroVideo.addEventListener('loadedmetadata',()=>{
- if(Number.isFinite(heroVideo.duration)&&heroVideo.duration>0){
-  durationMs=Math.round(heroVideo.duration*1000);
-  timeline.max=String(durationMs);
-  drawControls();
- }
-});
-heroVideo.addEventListener('play',()=>{playing=true;drawControls()});
-heroVideo.addEventListener('pause',()=>{playing=false;drawControls()});
-function syncHeroVideo(){
- if(!heroVideo)return;
- const shouldPlay=phase==='open'&&playing&&inView&&!hostPausedSafe()&&!document.hidden;
- if(shouldPlay){if(heroVideo.paused)heroVideo.play().catch(()=>{})}
- else if(!heroVideo.paused)heroVideo.pause();
+const scene=$('pm-viewer');
+const durationMs=8000;
+let currentMs=0,lastFrame=0,playing=true,dragging=false;
+function visualTime(){
+ const orb=scene.querySelector('.orb'),rings=scene.querySelectorAll('.orbit');
+ [[orb,3000],[rings[0],8000],[rings[1],13000]].forEach(pair=>{
+  const node=pair[0],period=pair[1];
+  if(!node)return;
+  node.getAnimations().forEach(a=>{
+   a.currentTime=(currentMs%period);
+   if(!playing)a.pause();else a.play();
+  });
+ });
 }
-function hostPausedSafe(){return document.body.dataset.hostPaused==='true'}
-function visualTime(){syncHeroVideo()}
-function clockText(ms){const seconds=Math.max(0,Math.floor(ms/1000));return '00:'+String(seconds).padStart(2,'0')}
+function clockText(ms){const seconds=Math.floor(ms/1000);return '00:'+String(seconds).padStart(2,'0')}
 function drawControls(){
- if(phase!=='open')return;
- currentMs=heroVideo.currentTime*1000;
  timeline.value=Math.round(currentMs);
- timeline.style.setProperty('--played',Math.min(100,(currentMs/durationMs*100))+'%');
- clock.textContent=clockText(currentMs)+' / 00:'+String(Math.ceil(durationMs/1000)).padStart(2,'0');
+ timeline.style.setProperty('--played',(currentMs/durationMs*100)+'%');
+ clock.textContent=clockText(currentMs)+' / 00:08';
  playPause.setAttribute('aria-label',playing?'暂停动画':'播放动画');
  playPause.title=playing?'暂停':'播放';
  playPause.innerHTML=playing?'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M5 4h3v12H5zm7 0h3v12h-3z"/></svg>':'<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 3.5v13l10-6.5z"/></svg>';
 }
-function tick(){
+function tick(now){
+ if(lastFrame&&playing&&!dragging){currentMs=(currentMs+(now-lastFrame))%durationMs;}
+ lastFrame=now;
  drawControls();
- if(phase==='open')requestAnimationFrame(tick);
- else setTimeout(()=>requestAnimationFrame(tick),250);
+ if(!playing||dragging)visualTime();
+ requestAnimationFrame(tick);
 }
 playPause.addEventListener('click',()=>{
- userInteracted=true;
  playing=!playing;
- if(!playing){heroVideo.pause()}else{syncHeroVideo();heroVideo.play().catch(()=>{})}
- drawControls();
+ visualTime();drawControls();
 });
-timeline.addEventListener('pointerdown',()=>{userInteracted=true;dragging=true});
+timeline.addEventListener('pointerdown',()=>{dragging=true});
 timeline.addEventListener('input',()=>{
- dragging=true;
- const target=Number(timeline.value)/1000;
- heroVideo.currentTime=Math.min(Math.max(0,target),durationMs/1000);
- currentMs=heroVideo.currentTime*1000;
- drawControls();
+ dragging=true;currentMs=Number(timeline.value);
+ visualTime();drawControls();
 });
-function endScrub(){if(!dragging)return;dragging=false;drawControls();}
+function endScrub(){if(!dragging)return;dragging=false;lastFrame=performance.now();visualTime();}
 timeline.addEventListener('change',endScrub);
 window.addEventListener('pointerup',endScrub);
 window.addEventListener('pointercancel',endScrub);
-requestAnimationFrame(tick);
+drawControls();requestAnimationFrame(tick);
 apply(false);
-// Auto-open once when visible so mobile visitors immediately see the preview (no blank icon screen).
+// Auto demo once on viewport entry using the original CSS mockup (no video file involved)
 if('IntersectionObserver' in window){
- let heroInView=false, autoOpened=false;
- new IntersectionObserver(es=>{
-  heroInView=es.some(e=>e.isIntersecting);
-  if(heroInView)scheduleAutoOpen();
- },{threshold:.2}).observe(stage);
- function scheduleAutoOpen(){
-  if(autoOpened||userInteracted||reduced())return;
-  setTimeout(()=>{
-   if(autoOpened||userInteracted||!heroInView||phase!=='file'||reduced())return;
-   autoOpened=true;select(true);toggle();
-  },850);
- }
+  let autoInView=false, autoDone=false;
+  const io=new IntersectionObserver(es=>{
+    autoInView=es.some(e=>e.isIntersecting);
+    if(autoInView)tryAutoDemo();
+  },{threshold:.25});
+  io.observe(stage);
+  function tryAutoDemo(){
+    if(autoDone||userTouched||reduced())return;
+    setTimeout(()=>{
+      if(autoDone||userTouched||!autoInView||phase!=='file'||document.hidden||reduced())return;
+      autoDone=true;select(true);toggle();
+    },900);
+  }
 }
 
 // WEB_CLONE_HOST_ADAPTER_START
